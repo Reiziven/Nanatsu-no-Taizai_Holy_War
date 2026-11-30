@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "D D",
+  "LDL",
+  "ADA"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:c_verde"
+  },
+  "D": {
+   "item": "nntz:c_branco"
+  },
+  "A": {
+   "item": "nntz:c_amarelo"
+  }
+ },
+ "result": {
+  "item": "nntz:monspiet_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

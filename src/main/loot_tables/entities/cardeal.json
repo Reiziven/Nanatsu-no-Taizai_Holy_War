@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:entity",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "nntz:entities/cardeal_base",
+     "weight": 100
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "nntz:entities/ferro",
+     "weight": 46
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "nntz:entities/mana_raw",
+     "weight": 100
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "nntz:entities/esmeralda_",
+     "weight": 35
+    },
+    {
+     "type": "minecraft:loot_table",
+     "value": "nntz:entities/diamante_",
+     "weight": 35
+    }
+   ]
+  }
+ ]
+}

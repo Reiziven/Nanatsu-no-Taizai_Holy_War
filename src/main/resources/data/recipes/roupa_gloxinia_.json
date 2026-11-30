@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "LLL",
+  "D D",
+  "A A"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:c_verde"
+  },
+  "D": {
+   "item": "nntz:c_branco"
+  },
+  "A": {
+   "item": "nntz:c_roxo"
+  }
+ },
+ "result": {
+  "item": "nntz:gloxinia_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

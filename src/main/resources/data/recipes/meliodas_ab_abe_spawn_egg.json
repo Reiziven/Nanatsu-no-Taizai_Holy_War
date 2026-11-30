@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DDD",
+  "DLD",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:garconete_"
+  },
+  "D": {
+   "item": "nntz:mana2"
+  }
+ },
+ "result": {
+  "item": "nntz:abe_spawn_egg",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "DDD",
+  "CLC",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_fada1"
+  },
+  "D": {
+   "item": "nntz:super_mana"
+  },
+  "C": {
+   "item": "nntz:mana2"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_elaine",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

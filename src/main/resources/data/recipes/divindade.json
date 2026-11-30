@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "DDD",
+  "OLO",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_sol"
+  },
+  "D": {
+   "item": "nntz:super_mana"
+  },
+  "O": {
+   "item": "nntz:transform_olho_deusa1"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_divindade",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

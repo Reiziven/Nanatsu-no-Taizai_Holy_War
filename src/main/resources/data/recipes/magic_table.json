@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DDD",
+  "DLD",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:crafting_table"
+  },
+  "D": {
+   "item": "nntz:mana"
+  }
+ },
+ "result": {
+  "item": "nntz:magic_table",
+  "count": 1
+ },
+ "type": "minecraft:crafting_shaped",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

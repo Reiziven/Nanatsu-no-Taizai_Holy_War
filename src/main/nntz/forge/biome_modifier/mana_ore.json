@@ -1,0 +1,11 @@
+{
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ],
+ "type": "forge:add_features",
+ "biomes": "#minecraft:is_overworld",
+ "features": "nntz:mana_ore",
+ "step": "underground_ores"
+}

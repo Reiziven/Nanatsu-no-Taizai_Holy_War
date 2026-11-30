@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:smelting",
+ "ingredient": {
+  "item": "nntz:mana_raw"
+ },
+ "result": {
+  "item": "nntz:iron_mana"
+ },
+ "experience": 0.7,
+ "cookingtime": 200,
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

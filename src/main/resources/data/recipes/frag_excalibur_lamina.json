@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "SIS",
+  "SIS",
+  "SMS"
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:iron_mana"
+  },
+  "S": {
+   "item": "nntz:super_mana"
+  },
+  "M": {
+   "item": "nntz:mana2"
+  }
+ },
+ "result": {
+  "item": "nntz:excalibur_lamina",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

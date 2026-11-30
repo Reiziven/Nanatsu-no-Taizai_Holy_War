@@ -1,0 +1,22 @@
+{
+ "pattern": [
+  " L ",
+  " L ",
+  " L "
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_mandamento"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_man_3",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

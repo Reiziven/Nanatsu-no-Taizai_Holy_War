@@ -1,0 +1,12 @@
+{
+ "parent": "minecraft:block/cube",
+ "textures": {
+  "particle": "nntz:block/holy_table_side",
+  "down": "nntz:block/holy_table_bottom",
+  "up": "nntz:block/holy_table_top",
+  "north": "nntz:block/holy_table_front",
+  "south": "nntz:block/holy_table_front",
+  "east": "nntz:block/holy_table_side",
+  "west": "nntz:block/holy_table_side"
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.nanatsu.nntz.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "nntz.refmap.json",
+  "mixins": [
+    "EntityMixin",
+    "SynchedEntityDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

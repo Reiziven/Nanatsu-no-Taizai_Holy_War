@@ -1,0 +1,12 @@
+{
+ "parent": "minecraft:block/cube",
+ "textures": {
+  "particle": "nntz:block/magic_table_side",
+  "down": "nntz:block/magic_table_bottom",
+  "up": "nntz:block/magic_table_top",
+  "north": "nntz:block/magic_table_front",
+  "south": "nntz:block/magic_table_front",
+  "east": "nntz:block/magic_table_side",
+  "west": "nntz:block/magic_table_side"
+ }
+}

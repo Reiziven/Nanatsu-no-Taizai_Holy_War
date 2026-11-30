@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DDD",
+  "DSD",
+  "DDD"
+ ],
+ "key": {
+  "S": {
+   "item": "nntz:transform_one"
+  },
+  "D": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_ultimate",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

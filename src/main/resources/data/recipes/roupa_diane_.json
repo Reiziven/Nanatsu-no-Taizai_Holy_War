@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "D D",
+  "LDL",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:c_azul"
+  },
+  "D": {
+   "item": "nntz:c_laranja"
+  }
+ },
+ "result": {
+  "item": "nntz:diane_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  " S ",
+  " I "
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:courechouse_cabo"
+  },
+  "S": {
+   "item": "nntz:courechouse_chain"
+  }
+ },
+ "result": {
+  "item": "nntz:courechouse",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

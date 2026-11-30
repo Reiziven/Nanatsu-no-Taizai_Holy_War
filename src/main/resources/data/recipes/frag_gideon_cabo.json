@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "ISS",
+  "SIS",
+  "SSI"
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:iron_mana"
+  },
+  "S": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "item": "nntz:gideon_cabo",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

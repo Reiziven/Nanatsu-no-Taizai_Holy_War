@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  "D L",
+  "   "
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_olho_deusa1"
+  },
+  "D": {
+   "item": "nntz:transform_brasao_1"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_hibrido",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

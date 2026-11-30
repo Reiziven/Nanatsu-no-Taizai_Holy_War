@@ -1,0 +1,22 @@
+{
+ "pattern": [
+  "MMM",
+  "MMM",
+  "MMM"
+ ],
+ "key": {
+  "M": {
+   "item": "nntz:mana"
+  }
+ },
+ "result": {
+  "item": "nntz:mana2",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

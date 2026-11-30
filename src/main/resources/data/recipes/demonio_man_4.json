@@ -1,0 +1,34 @@
+{
+ "pattern": [
+  "A V",
+  " D ",
+  "R P"
+ ],
+ "key": {
+  "D": {
+   "item": "nntz:transform_olho_deusa"
+  },
+  "A": {
+   "item": "nntz:transform_amor"
+  },
+  "V": {
+   "item": "nntz:transform_verdade"
+  },
+  "R": {
+   "item": "nntz:transform_retencao"
+  },
+  "P": {
+   "item": "nntz:transform_pureza"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_man_4",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DDD",
+  "LDL",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_gigante"
+  },
+  "D": {
+   "item": "nntz:mana2"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_gigante2",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

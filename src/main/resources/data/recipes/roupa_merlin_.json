@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "D D",
+  "DDD",
+  "LDL"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:c_branco"
+  },
+  "D": {
+   "item": "nntz:c_roxo"
+  }
+ },
+ "result": {
+  "item": "nntz:merlin_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

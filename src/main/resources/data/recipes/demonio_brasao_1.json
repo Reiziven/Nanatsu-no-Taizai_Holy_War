@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DLD",
+  "LDL",
+  "DLD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:super_mana"
+  },
+  "D": {
+   "item": "nntz:mana2"
+  }
+ },
+ "result": {
+  "item": "nntz:transform_brasao_1",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "forge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}
