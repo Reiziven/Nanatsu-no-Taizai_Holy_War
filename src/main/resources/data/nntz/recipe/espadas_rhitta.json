@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  " I ",
+  " S "
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:rhitta_head"
+  },
+  "S": {
+   "item": "nntz:rhitta_cabo"
+  }
+ },
+ "result": {
+  "id": "nntz:rhitta",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

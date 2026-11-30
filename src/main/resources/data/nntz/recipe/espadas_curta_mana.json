@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  " I ",
+  " S "
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:curta_lamina"
+  },
+  "S": {
+   "item": "nntz:curta_cabo"
+  }
+ },
+ "result": {
+  "id": "nntz:curta_mana",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

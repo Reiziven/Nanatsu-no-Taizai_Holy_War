@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  "DL ",
+  "   "
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "D": {
+   "item": "minecraft:orange_dye"
+  }
+ },
+ "result": {
+  "id": "nntz:c_laranja",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

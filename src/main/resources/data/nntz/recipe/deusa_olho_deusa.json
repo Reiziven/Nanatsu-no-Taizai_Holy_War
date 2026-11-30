@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "CDC",
+  "LDL",
+  "CDC"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_olho_deusa1"
+  },
+  "D": {
+   "item": "nntz:mana2"
+  },
+  "C": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "id": "nntz:transform_olho_deusa",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

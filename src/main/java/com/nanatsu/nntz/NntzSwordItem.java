@@ -7,9 +7,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -17,7 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
@@ -26,14 +28,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
@@ -66,12 +65,12 @@ public class NntzSwordItem extends Item implements GeoItem {
     }
 
     @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new GeoRenderProvider() {
             private com.nanatsu.nntz.client.NntzSwordRenderer renderer;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (renderer == null) renderer = new com.nanatsu.nntz.client.NntzSwordRenderer();
                 return renderer;
             }
@@ -82,28 +81,21 @@ public class NntzSwordItem extends Item implements GeoItem {
     private static Item.Properties properties(NntzSwords.Def def) {
         Item.Properties p = new Item.Properties().stacksTo(1);
         if (def.durability() > 0) p.durability(def.durability());
-        return p;
-    }
-
-    /** The melee attributes of the addon's "minecraft:damage" and the standard sword attack speed. */
-    @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        Multimap<Attribute, AttributeModifier> base = super.getDefaultAttributeModifiers(slot);
-        if (slot != EquipmentSlot.MAINHAND) return base;
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.putAll(base);
-        // the player already has 1 base attack damage, so the modifier is "damage - 1"
-        builder.put(Attributes.ATTACK_DAMAGE,
-                new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", def.damage() - 1.0, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ATTACK_SPEED,
-                new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.4, AttributeModifier.Operation.ADDITION));
-        return builder.build();
+        return p.attributes(ItemAttributeModifiers.builder()
+                // the player already has 1 base attack damage, so the modifier is "damage - 1"
+                .add(Attributes.ATTACK_DAMAGE,
+                        new AttributeModifier(BASE_ATTACK_DAMAGE_ID, def.damage() - 1.0, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED,
+                        new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.4, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND)
+                .build());
     }
 
     // ---------------------------------------------------------------- melee
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, p -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
         return true;
     }
 
@@ -119,8 +111,7 @@ public class NntzSwordItem extends Item implements GeoItem {
     public static final int MODES = 2;
 
     public static int mode(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return Math.floorMod(tag != null ? tag.getInt("nntz_mode") : 0, MODES);
+        return Math.floorMod(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt("nntz_mode"), MODES);
     }
 
     /** Swords with two abilities the Up/Down keys switch between: curta (nebula / dark slash) and lostvayne (clones / full counter). */
@@ -149,7 +140,7 @@ public class NntzSwordItem extends Item implements GeoItem {
     /** True while any sword of the Full Counter group (Lostvayne, Lostvayne Assault, Rebellion) is on cooldown: a transformation's Full Counter shares it. */
     public static boolean counterOnCooldown(Player player) {
         for (String name : LOSTVAYNE_GROUP) {
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(NntzMod.MODID, name));
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, name));
             if (item != null && item != net.minecraft.world.item.Items.AIR && player.getCooldowns().isOnCooldown(item)) return true;
         }
         return false;
@@ -158,7 +149,7 @@ public class NntzSwordItem extends Item implements GeoItem {
     /** Puts the whole Full Counter sword group on cooldown (used by a transformation's Full Counter). */
     public static void startCounterCooldown(Player player, int ticks) {
         for (String name : LOSTVAYNE_GROUP) {
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(NntzMod.MODID, name));
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, name));
             if (item != null && item != net.minecraft.world.item.Items.AIR) player.getCooldowns().addCooldown(item, ticks);
         }
     }
@@ -172,7 +163,7 @@ public class NntzSwordItem extends Item implements GeoItem {
     /** Puts this sword, and every sword it shares a cooldown with, on cooldown. */
     private void startCooldown(Player player, int ticks) {
         for (String name : cooldownGroup()) {
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(NntzMod.MODID, name));
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, name));
             if (item != null && item != net.minecraft.world.item.Items.AIR) player.getCooldowns().addCooldown(item, ticks);
         }
     }
@@ -204,7 +195,7 @@ public class NntzSwordItem extends Item implements GeoItem {
     public static int cycleMode(ItemStack stack, int step) {
         if (!(stack.getItem() instanceof NntzSwordItem item) || !item.hasModes()) return -1;
         int next = Math.floorMod(mode(stack) + step, MODES);
-        stack.getOrCreateTag().putInt("nntz_mode", next);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("nntz_mode", next));
         return next;
     }
 
@@ -257,7 +248,7 @@ public class NntzSwordItem extends Item implements GeoItem {
             if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 NntzDarkSphere.castByPlayer(sp);
                 startCooldown(player, NntzDarkSphere.COOLDOWN_SECONDS * 20);
-                stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
             player.swing(hand);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -269,7 +260,7 @@ public class NntzSwordItem extends Item implements GeoItem {
             if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 NntzLightCircle.castByPlayer(sp, aimPoint(player));
                 startCooldown(player, NntzLightCircle.COOLDOWN_SECONDS * 20);
-                stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
             player.swing(hand);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -303,7 +294,7 @@ public class NntzSwordItem extends Item implements GeoItem {
         if (charge < NntzNebula.MIN_CHARGE_TICKS) return; // tapped: cancelled, no cost
         int thrown = NntzNebula.release(server, player, charge);
         player.getCooldowns().addCooldown(this, thrown > 0 ? NntzNebula.COOLDOWN_TICKS : NntzNebula.EMPTY_COOLDOWN_TICKS);
-        if (thrown > 0) stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(user.getUsedItemHand()));
+        if (thrown > 0) stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(user.getUsedItemHand()));
     }
 
     /** Where the player is aiming (up to 64 blocks): the living thing they look at, else the block / point they look at. */
@@ -354,7 +345,7 @@ public class NntzSwordItem extends Item implements GeoItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         NntzClan.Clan clan = NntzClan.SWORD_CLAN.get(def.name());
         if (clan != null) tooltip.add(Component.translatable(clan == NntzClan.Clan.DEMON ? "tooltip.nntz.sword_demon_only" : "tooltip.nntz.sword_holy_only"));
         if (needsGreaterRank(stack)) tooltip.add(Component.translatable("tooltip.nntz.ability_greater_only"));
@@ -389,9 +380,10 @@ public class NntzSwordItem extends Item implements GeoItem {
         }
     }
 
-    /** Indestructible: using or wearing it never costs durability (Forge's damage hook). */
+    /** Indestructible: using or wearing it never costs durability (NeoForge's damage hook). */
     @Override
-    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+    public <T extends net.minecraft.world.entity.LivingEntity> int damageItem(ItemStack stack, int amount, T entity,
+                                                                               java.util.function.Consumer<net.minecraft.world.item.Item> onBroken) {
         return 0;
     }
 }

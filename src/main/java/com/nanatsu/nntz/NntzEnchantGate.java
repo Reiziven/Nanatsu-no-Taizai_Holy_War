@@ -1,9 +1,9 @@
 package com.nanatsu.nntz;
 
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.event.AnvilUpdateEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 
 /** clothesEnchantable = false: the anvil also refuses to put enchantments (books or other enchanted items) on clothes. */
 @EventBusSubscriber(modid = NntzMod.MODID)
@@ -13,7 +13,7 @@ public final class NntzEnchantGate {
     @SubscribeEvent
     public static void onAnvil(AnvilUpdateEvent event) {
         if (NntzConfig.clothesEnchantable() || !(event.getLeft().getItem() instanceof NntzClothesItem)) return;
-        if (!EnchantmentHelper.getEnchantments(event.getRight()).isEmpty()) {
+        if (!EnchantmentHelper.getEnchantmentsForCrafting(event.getRight()).isEmpty()) {
             event.setCanceled(true);
         }
     }

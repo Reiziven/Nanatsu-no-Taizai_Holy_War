@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "D D",
+  "DDD",
+  "LLL"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:c_preto"
+  },
+  "D": {
+   "item": "nntz:c_rosa"
+  }
+ },
+ "result": {
+  "id": "nntz:garconete_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

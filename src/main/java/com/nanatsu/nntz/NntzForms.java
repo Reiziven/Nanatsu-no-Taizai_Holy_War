@@ -7,8 +7,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.Holder;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -17,23 +19,20 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingFallEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
-import java.util.UUID;
 
 /**
  * Player transformations ("forms"): what the Bedrock helmets (kay:assault, kay:arcanjo, ...) did, without the helmet.
  * The current form lives in the player's persistent data; {@link #set} applies / removes it.
  */
-@Mod.EventBusSubscriber(modid = NntzMod.MODID)
+@EventBusSubscriber(modid = NntzMod.MODID)
 public final class NntzForms {
     private NntzForms() {}
 
@@ -50,12 +49,8 @@ public final class NntzForms {
     public static final double STRONG_FORM_DAMAGE_TAKEN_MULT = 0.6D;
 
     private static final String KEY = "nntz_form";
-    private static final UUID HEALTH_ID = modifierId("form_health");
-
-    /** 1.20.1 attribute modifiers are keyed by a UUID (the ResourceLocation-based API only exists from 1.21 on). */
-    private static UUID modifierId(String path) {
-        return UUID.nameUUIDFromBytes((NntzMod.MODID + ":" + path).getBytes(StandardCharsets.UTF_8));
-    }
+    private static final ResourceLocation HEALTH_ID = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "form_health");
+    private static final ResourceLocation SCALE_ID = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "form_scale");
 
     // ------------------------------------------------------------------ state
 
@@ -86,6 +81,8 @@ public final class NntzForms {
         }
         AttributeInstance hp = player.getAttribute(Attributes.MAX_HEALTH);
         if (hp != null) hp.removeModifier(HEALTH_ID);
+        AttributeInstance scale = player.getAttribute(Attributes.SCALE);
+        if (scale != null) scale.removeModifier(SCALE_ID);
         // the only remaining hidden effect (night vision has no stat equivalent)
         MobEffectInstance nv = player.getEffect(MobEffects.NIGHT_VISION);
         if (nv != null && nv.isAmbient()) player.removeEffect(MobEffects.NIGHT_VISION);
@@ -97,30 +94,42 @@ public final class NntzForms {
 
     /** Attribute-backed stats. The form table lists them as Bedrock effect ids + amplifier; this is what they became. */
     private enum Stat {
-        SPEED("speed", Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.MULTIPLY_BASE) {
+        SPEED("speed", Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
             double value(int amp) { return Math.min(0.2 * (amp + 1), 2.5); }
         },
-        STRENGTH("strength", Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADDITION) {
+        STRENGTH("strength", Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE) {
             double value(int amp) { return 28.0 * (amp + 1); } // 2x increased - ~9.4x the original attack
         },
-        // jump_boost is not an attribute here: see client/NntzFormClient (hold Space, up to the form's jump height)
-        HASTE_SWING("haste", Attributes.ATTACK_SPEED, AttributeModifier.Operation.MULTIPLY_BASE) {
+        // jump_boost (the jump strength) is not an attribute here: see client/NntzFormClient (hold Space, up to the form's jump height)
+        SAFE_FALL("jump_boost", Attributes.SAFE_FALL_DISTANCE, AttributeModifier.Operation.ADD_VALUE) {
+            double value(int amp) { return 3.0 * (amp + 1); }
+        },
+        HASTE_SWING("haste", Attributes.ATTACK_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
             double value(int amp) { return 0.1 * (amp + 1); }
         },
-        HEALTH_BOOST("health_boost", Attributes.MAX_HEALTH, AttributeModifier.Operation.ADDITION) {
+        HASTE_MINE("haste", Attributes.BLOCK_BREAK_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
+            double value(int amp) { return 0.2 * (amp + 1); }
+        },
+        HEALTH_BOOST("health_boost", Attributes.MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE) {
             double value(int amp) { return 16.0 * (amp + 1) * FORM_HEALTH_MULT; } // health boost forms also get the 3x
+        },
+        CONDUIT("conduit_power", Attributes.SUBMERGED_MINING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
+            double value(int amp) { return 0.2 * (amp + 1); }
+        },
+        FEATHER("slow_falling", Attributes.GRAVITY, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
+            double value(int amp) { return -0.6; }
         };
 
         final String effectId;
-        final Attribute attribute;
+        final Holder<Attribute> attribute;
         final AttributeModifier.Operation op;
-        final UUID id;
+        final ResourceLocation id;
 
-        Stat(String effectId, Attribute attribute, AttributeModifier.Operation op) {
+        Stat(String effectId, Holder<Attribute> attribute, AttributeModifier.Operation op) {
             this.effectId = effectId;
             this.attribute = attribute;
             this.op = op;
-            this.id = modifierId("form_" + name().toLowerCase(java.util.Locale.ROOT));
+            this.id = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "form_" + name().toLowerCase(java.util.Locale.ROOT));
         }
 
         abstract double value(int amp);
@@ -156,8 +165,8 @@ public final class NntzForms {
                 value = NntzEntity.meleeDamage(mob) * dayMult * NntzEntity.damageMultFor(mob) * NntzRegen.FORM_MATCH_FACTOR - 1.0D;
             }
             AttributeModifier cur = inst.getModifier(stat.id);
-            if (cur != null && cur.getAmount() == value) continue;
-            inst.addTransientModifier(new AttributeModifier(stat.id, "nntz_form_" + stat.effectId, value, stat.op));
+            if (cur != null && cur.amount() == value) continue;
+            inst.addOrUpdateTransientModifier(new AttributeModifier(stat.id, value, stat.op));
         }
         if (amp(form, "night_vision") >= 0) {
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, false));
@@ -200,11 +209,15 @@ public final class NntzForms {
     private static void applyAttributes(Player player, NntzFormDefs.Form form) {
         AttributeInstance hp = player.getAttribute(Attributes.MAX_HEALTH);
         NntzEntityDef mob = NntzRegen.matchedMob(form);
-        if (hp != null && hp.getModifier(HEALTH_ID) == null && mob != null) {
+        if (hp != null && !hp.hasModifier(HEALTH_ID) && mob != null) {
             // same max health as the entity it copies (player base is 20)
-            hp.addTransientModifier(new AttributeModifier(HEALTH_ID, "nntz_form_health", mob.health() - 20.0, AttributeModifier.Operation.ADDITION));
-        } else if (hp != null && hp.getModifier(HEALTH_ID) == null && form.health() > 0) {
-            hp.addTransientModifier(new AttributeModifier(HEALTH_ID, "nntz_form_health", form.health() * 4.0 * FORM_HEALTH_MULT - 20.0, AttributeModifier.Operation.ADDITION));
+            hp.addTransientModifier(new AttributeModifier(HEALTH_ID, mob.health() - 20.0, AttributeModifier.Operation.ADD_VALUE));
+        } else if (hp != null && !hp.hasModifier(HEALTH_ID) && form.health() > 0) {
+            hp.addTransientModifier(new AttributeModifier(HEALTH_ID, form.health() * 4.0 * FORM_HEALTH_MULT - 20.0, AttributeModifier.Operation.ADD_VALUE));
+        }
+        AttributeInstance scale = player.getAttribute(Attributes.SCALE);
+        if (scale != null && !scale.hasModifier(SCALE_ID) && form.scale() != 1.0) {
+            scale.addTransientModifier(new AttributeModifier(SCALE_ID, form.scale() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
         applyStats(player, form);
     }
@@ -212,9 +225,8 @@ public final class NntzForms {
     // ----------------------------------------------------------------- events
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        Player player = event.player;
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
         if (player.level().isClientSide) return;
         NntzFormDefs.Form form = current(player);
         if (form == null) return;
@@ -228,13 +240,13 @@ public final class NntzForms {
         if (player.tickCount % 20 != 0) return;
         applyAttributes(player, form);
         if (form.burns() && player.level().isDay() && player.level().canSeeSky(player.blockPosition()) && !player.isInWaterRainOrBubble()) {
-            player.setSecondsOnFire(4);
+            player.igniteForSeconds(4);
         }
     }
 
     /** Resistance / fire resistance as damage reduction (was the potion effects). */
     @SubscribeEvent
-    public static void onIncomingDamage(LivingHurtEvent event) {
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) return;
         var source = event.getSource();
         NntzFormDefs.Form form = current(player);
@@ -257,26 +269,6 @@ public final class NntzForms {
         if (boost != null && !source.is(DamageTypeTags.BYPASSES_RESISTANCE)) {
             event.setAmount(event.getAmount() * boost.damageTaken());
         }
-    }
-
-    /** A form's jump level also makes its falls safer (3 blocks per level, like the safe fall distance of 1.21), since it jumps high now. */
-    @SubscribeEvent
-    public static void onFall(LivingFallEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        NntzFormDefs.Form form = current(player);
-        if (form == null) return;
-        int amp = amp(form, "jump_boost");
-        if (amp < 0) return;
-        event.setDistance(Math.max(0.0F, event.getDistance() - (float) (3.0D * (amp + 1))));
-    }
-
-    /** Haste: mining speed (1.21 has a block break speed attribute, 1.20.1 does not). Same 0.2 per level. */
-    @SubscribeEvent
-    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
-        NntzFormDefs.Form form = current(event.getEntity());
-        if (form == null) return;
-        int amp = amp(form, "haste");
-        if (amp >= 0) event.setNewSpeed(event.getNewSpeed() * (1.0F + 0.2F * (amp + 1)));
     }
 
     @SubscribeEvent

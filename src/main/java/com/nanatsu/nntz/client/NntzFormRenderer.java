@@ -22,10 +22,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -41,21 +41,11 @@ import java.util.Map;
  * helmet "attachables" in the Bedrock addon; here they follow the player's head / arm / leg pose.
  * Rendering reuses a mob's GeckoLib renderer (only as the thing that knows how to draw a baked model).
  */
-@Mod.EventBusSubscriber(modid = NntzMod.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = NntzMod.MODID, value = Dist.CLIENT)
 public final class NntzFormRenderer {
     private NntzFormRenderer() {}
 
     private static boolean failed = false;
-    private static int failures = 0;
-    /** One bad frame (a missing texture, a model reloading...) must not switch the clothes and forms off for the whole session. */
-    private static void fail(RuntimeException e) {
-        failures++;
-        if (failures <= 3) NntzMod.LOGGER.error("Error while drawing transformation / clothes models ({}/20)", failures, e);
-        if (failures >= 20) {
-            failed = true;
-            NntzMod.LOGGER.error("Disabling transformation / clothes models after repeated errors");
-        }
-    }
     private static NntzEntity dummy;
     private static Level dummyLevel;
 
@@ -74,7 +64,7 @@ public final class NntzFormRenderer {
         return COVERED.computeIfAbsent(cacheKey.toString(), id -> {
             boolean[] out = new boolean[PARTS.length];
             for (NntzFormDefs.Layer layer : layers) {
-                ResourceLocation modelId = new ResourceLocation(NntzMod.MODID, "geo/player/" + layer.geo() + ".geo.json");
+                ResourceLocation modelId = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "geo/player/" + layer.geo() + ".geo.json");
                 BakedGeoModel model = GeckoLibCache.getBakedModels().get(modelId);
                 if (model == null) continue;
                 Map<String, GeoBone> bones = new HashMap<>();
@@ -164,7 +154,8 @@ public final class NntzFormRenderer {
             int[] map = {0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5}; // -> PARTS index
             for (int i = 0; i < parts.length; i++) if (cov[map[i]]) parts[i].visible = false;
         } catch (RuntimeException e) {
-            fail(e);
+            failed = true;
+            NntzMod.LOGGER.error("Disabling transformation models after error", e);
         }
     }
 
@@ -181,7 +172,8 @@ public final class NntzFormRenderer {
                 // the vanilla parts a form model replaces are not drawn as water: the form's own (water) model takes their place
                 renderWater(event, player, layered ? covered(layers) : null);
             } catch (RuntimeException e) {
-                fail(e);
+                failed = true;
+                NntzMod.LOGGER.error("Disabling water body after error", e);
                 return;
             }
         }
@@ -189,7 +181,8 @@ public final class NntzFormRenderer {
         try {
             render(event, player, layers, water);
         } catch (RuntimeException e) {
-            fail(e); // never crash the client because of a decorative layer
+            failed = true; // never crash the client because of a decorative layer
+            NntzMod.LOGGER.error("Disabling transformation models after error", e);
         }
     }
 
@@ -219,10 +212,10 @@ public final class NntzFormRenderer {
         poseStack.pushPose();
         try {
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
-            poseStack.scale(0.9375F, 0.9375F, 0.9375F);
+            poseStack.scale(player.getScale() * 0.9375F, player.getScale() * 0.9375F, player.getScale() * 0.9375F);
             poseStack.scale(-1.0F, -1.0F, 1.0F);
             poseStack.translate(0.0F, -1.501F, 0.0F);
-            model.renderToBuffer(poseStack, event.getMultiBufferSource().getBuffer(type), event.getPackedLight(), OverlayTexture.NO_OVERLAY, 0.9f, 1.0f, 1.0f, 0.9f);
+            model.renderToBuffer(poseStack, event.getMultiBufferSource().getBuffer(type), event.getPackedLight(), OverlayTexture.NO_OVERLAY, 0xE6FFFFFF);
         } finally {
             poseStack.popPose();
             for (int i = 0; i < parts.length; i++) parts[i].visible = was[i];
@@ -250,13 +243,13 @@ public final class NntzFormRenderer {
 
         float bodyYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
         // PlayerRenderer draws the body at 0.9375 of the model size, the layers have to match it.
-        float scale = 0.9375F;
+        float scale = player.getScale() * 0.9375F;
 
         ModelPart[] vanilla = {playerModel.head, playerModel.body, playerModel.leftArm, playerModel.rightArm,
                 playerModel.leftLeg, playerModel.rightLeg};
 
         for (NntzFormDefs.Layer layer : layers) {
-            ResourceLocation modelId = new ResourceLocation(NntzMod.MODID, "geo/player/" + layer.geo() + ".geo.json");
+            ResourceLocation modelId = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "geo/player/" + layer.geo() + ".geo.json");
             BakedGeoModel model = GeckoLibCache.getBakedModels().get(modelId);
             if (model == null) continue;
 
@@ -271,7 +264,7 @@ public final class NntzFormRenderer {
             }
 
             boolean inflate = layers.length > 1 && layer == layers[layers.length - 1] && isClothTexture(layer.tex());
-            ResourceLocation tex = new ResourceLocation(NntzMod.MODID, "textures/player/" + layer.tex() + ".png");
+            ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "textures/player/" + layer.tex() + ".png");
             RenderType type = water ? NntzWaterOverlay.renderType() : RenderType.entityTranslucent(tex);
 
             // One pass per vanilla part: the pass is drawn exactly where that vanilla part is (same pivot, rotation,
@@ -287,7 +280,6 @@ public final class NntzFormRenderer {
 
                 ModelPart mp = vanilla[part];
                 poseStack.pushPose();
-                try { // popped in the finally: an error here must not leave the shared pose stack unbalanced
                 poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
                 poseStack.scale(scale, scale, scale);
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
@@ -305,10 +297,8 @@ public final class NntzFormRenderer {
                     poseStack.translate(0.0F, -0.9F, 0.0F);
                 }
                 renderer.reRender(model, poseStack, bufferSource, dummy, type, bufferSource.getBuffer(type),
-                        partialTick, event.getPackedLight(), OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-                } finally {
-                    poseStack.popPose();
-                }
+                        partialTick, event.getPackedLight(), OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                poseStack.popPose();
             }
             for (GeoBone bone : owner.keySet()) hide(bone, false);
         }

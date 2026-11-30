@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "D D",
+  "LAL",
+  "LAL"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:c_azul"
+  },
+  "D": {
+   "item": "nntz:c_branco"
+  },
+  "A": {
+   "item": "nntz:c_amarelo"
+  }
+ },
+ "result": {
+  "id": "nntz:estarossa_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

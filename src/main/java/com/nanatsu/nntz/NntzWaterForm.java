@@ -8,17 +8,18 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.joml.Vector3f;
+
+import net.minecraft.world.entity.Entity;
 
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.world.entity.Entity;
 
 /**
  * "Water Form" (Tarmiel, and a player in a form that copies it: Oceano): the body turns to water for {@link #DURATION_TICKS}.
@@ -119,16 +120,15 @@ public final class NntzWaterForm {
 
     // ------------------------------------------------------------------ player (Oceano)
     @SubscribeEvent
-    public static void onTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (event.player instanceof ServerPlayer p && active(p)) {
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer p && active(p)) {
             if (NntzForms.current(p) == null) end(p); else tickLiving(p);
         }
     }
 
     /** Every hit passes through the water body (except /kill and the void). */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onDamage(LivingAttackEvent event) {
+    public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity owner = event.getEntity();
         if (owner.level().isClientSide || !active(owner)) return;
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;

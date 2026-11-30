@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  " I ",
+  " S "
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:excalibur_lamina"
+  },
+  "S": {
+   "item": "nntz:excalibur_cabo"
+  }
+ },
+ "result": {
+  "id": "nntz:excalibur",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

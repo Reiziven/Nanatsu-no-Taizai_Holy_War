@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "D D",
+  "LDL",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:iron_nugget"
+  },
+  "D": {
+   "item": "nntz:c_vermelho"
+  }
+ },
+ "result": {
+  "id": "nntz:ban_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

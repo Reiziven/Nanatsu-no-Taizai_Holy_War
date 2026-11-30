@@ -1,8 +1,8 @@
 package com.nanatsu.nntz;
 
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /** craftsEnabled = false: nntz entities drop nothing, so no part of the crafting tree can be farmed in survival. */
 @EventBusSubscriber(modid = NntzMod.MODID)

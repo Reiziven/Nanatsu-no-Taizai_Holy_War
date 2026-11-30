@@ -57,7 +57,7 @@ public class NntzExtraLayer<T extends Entity & NntzGeo> extends GeoRenderLayer<T
         collect(mainModel.topLevelBones(), mainBones);
 
         for (NntzEntityDef.Layer layer : layers) {
-            ResourceLocation modelId = new ResourceLocation(NntzMod.MODID, "geo/entity/" + layer.geo() + ".geo.json");
+            ResourceLocation modelId = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "geo/entity/" + layer.geo() + ".geo.json");
             BakedGeoModel model = GeckoLibCache.getBakedModels().get(modelId);
             if (model == null) continue;
 
@@ -80,10 +80,10 @@ public class NntzExtraLayer<T extends Entity & NntzGeo> extends GeoRenderLayer<T
                     bone.setScaleZ(main.getScaleZ());
                 }
             }
-            ResourceLocation tex = new ResourceLocation(NntzMod.MODID, "textures/entity/" + layer.tex() + ".png");
+            ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "textures/entity/" + layer.tex() + ".png");
             RenderType type = water ? NntzWaterOverlay.renderType() : RenderType.entityTranslucent(tex);
             getRenderer().reRender(model, poseStack, bufferSource, animatable, type, bufferSource.getBuffer(type),
-                    partialTick, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+                    partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
     }
 

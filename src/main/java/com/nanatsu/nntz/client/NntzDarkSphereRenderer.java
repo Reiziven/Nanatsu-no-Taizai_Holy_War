@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class NntzDarkSphereRenderer {
     private NntzDarkSphereRenderer() {}
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(NntzMod.MODID, "textures/entity/dark_sphere.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "textures/entity/dark_sphere.png");
 
     private static final int LAT = 24;
     private static final int LON = 40;
@@ -59,8 +59,8 @@ public final class NntzDarkSphereRenderer {
         float nx = (float) (Math.sin(theta) * Math.cos(phi));
         float ny = (float) Math.cos(theta);
         float nz = (float) (Math.sin(theta) * Math.sin(phi));
-        vc.vertex(pose.pose(), nx * r, ny * r, nz * r).color(255, 255, 255, alpha)
-                .uv(j * 3.0f / LON, i * 2.0f / LAT + scroll)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), -nx, -ny, -nz).endVertex();
+        vc.addVertex(pose, nx * r, ny * r, nz * r).setColor(255, 255, 255, alpha)
+                .setUv(j * 3.0f / LON, i * 2.0f / LAT + scroll)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, -nx, -ny, -nz);
     }
 }

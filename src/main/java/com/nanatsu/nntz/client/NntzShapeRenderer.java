@@ -20,7 +20,7 @@ public final class NntzShapeRenderer {
     private NntzShapeRenderer() {}
 
     private static ResourceLocation tex(String name) {
-        return new ResourceLocation(NntzMod.MODID, "textures/entity/" + name + ".png");
+        return ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "textures/entity/" + name + ".png");
     }
 
     private static final ResourceLocation BLACK_HOLE = tex("black_hole");
@@ -304,7 +304,7 @@ public final class NntzShapeRenderer {
 
     private static void vtx(VertexConsumer vc, PoseStack.Pose pose, float[] q, int a, float nx, float ny, float nz) {
         float x = q[0], y = q[1], z = q[2], u = q[3], v = q[4];
-        vc.vertex(pose.pose(), x, y, z).color(255, 255, 255, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(pose.normal(), nx, ny, nz).endVertex();
+        vc.addVertex(pose, x, y, z).setColor(255, 255, 255, a).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
     }
 
     private static void sphere(VertexConsumer vc, PoseStack.Pose pose, float r, int a, float scroll) {

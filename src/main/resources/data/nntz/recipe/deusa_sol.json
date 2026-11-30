@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DDD",
+  "DLD",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_flash"
+  },
+  "D": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "id": "nntz:transform_sol",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

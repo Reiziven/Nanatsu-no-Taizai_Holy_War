@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "GGG",
+  "GFG",
+  "GGG"
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:iron_ingot"
+  },
+  "G": {
+   "item": "nntz:mana2"
+  }
+ },
+ "result": {
+  "id": "nntz:iron_mana",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

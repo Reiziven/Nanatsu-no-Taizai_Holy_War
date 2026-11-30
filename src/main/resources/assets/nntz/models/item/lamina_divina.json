@@ -1,0 +1,120 @@
+{
+ "parent": "builtin/entity",
+ "gui_light": "front",
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    -90,
+    10
+   ],
+   "translation": [
+    0,
+    1,
+    0.5
+   ],
+   "scale": [
+    0.931,
+    0.931,
+    0.931
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    -10
+   ],
+   "translation": [
+    0,
+    1,
+    0.5
+   ],
+   "scale": [
+    0.931,
+    0.931,
+    0.931
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    -90,
+    -20
+   ],
+   "translation": [
+    3,
+    2,
+    1
+   ],
+   "scale": [
+    0.745,
+    0.745,
+    0.745
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    90,
+    20
+   ],
+   "translation": [
+    -3,
+    2,
+    1
+   ],
+   "scale": [
+    0.745,
+    0.745,
+    0.745
+   ]
+  },
+  "gui": {
+   "rotation": [
+    0,
+    0,
+    -45
+   ],
+   "translation": [
+    -4.0,
+    -4.0,
+    0
+   ],
+   "scale": [
+    0.931,
+    0.931,
+    0.931
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.558,
+    0.558,
+    0.558
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    -45
+   ],
+   "translation": [
+    -4.0,
+    -4.0,
+    0
+   ],
+   "scale": [
+    0.931,
+    0.931,
+    0.931
+   ]
+  }
+ }
+}

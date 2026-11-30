@@ -1,6 +1,6 @@
 package com.nanatsu.nntz;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Client config (config/nntz-client.toml): purely visual options, every player can tune them for themselves.
@@ -10,15 +10,15 @@ public final class NntzClientConfig {
     private NntzClientConfig() {
     }
 
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue AURA_ENABLED;
-    public static final ForgeConfigSpec.DoubleValue AURA_DENSITY;
-    public static final ForgeConfigSpec.BooleanValue AURA_HALO;
-    public static final ForgeConfigSpec.BooleanValue AURA_FORMS;
-    public static final ForgeConfigSpec.IntValue AURA_DISTANCE;
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue AURA_ENABLED;
+    public static final ModConfigSpec.DoubleValue AURA_DENSITY;
+    public static final ModConfigSpec.BooleanValue AURA_HALO;
+    public static final ModConfigSpec.BooleanValue AURA_FORMS;
+    public static final ModConfigSpec.IntValue AURA_DISTANCE;
 
     static {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Ambient aura: slow blinking sparkles around the strong beings (angels, demons, commandments...).").push("aura");
         AURA_ENABLED = b.comment("Master switch for the aura.").define("enabled", true);
         AURA_DENSITY = b.comment("How many sparkles. 1.0 = default, 0.5 = half, 2.0 = double.")

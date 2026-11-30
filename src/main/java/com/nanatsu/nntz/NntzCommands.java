@@ -10,9 +10,9 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +24,7 @@ import java.util.Locale;
  *   <li>{@code /nntz rank <target>}: shows the rank of an nntz mob and whether it is anchored; also tells which reflection lookups of the strong discard worked.</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = NntzMod.MODID)
+@EventBusSubscriber(modid = NntzMod.MODID)
 public final class NntzCommands {
     private NntzCommands() {}
 

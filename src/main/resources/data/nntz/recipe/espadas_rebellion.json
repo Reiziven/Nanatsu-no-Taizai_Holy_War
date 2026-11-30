@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  " I ",
+  " S "
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:rebellion_lamina"
+  },
+  "S": {
+   "item": "nntz:rebellion_cabo"
+  }
+ },
+ "result": {
+  "id": "nntz:rebellion",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

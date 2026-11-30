@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DDD",
+  "DLD",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:meliodas_"
+  },
+  "D": {
+   "item": "nntz:mana2"
+  }
+ },
+ "result": {
+  "id": "nntz:meliodas_ab1_spawn_egg",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

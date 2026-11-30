@@ -4,14 +4,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,7 +32,7 @@ public final class NntzFormGuard {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onIncomingDamage(LivingHurtEvent event) {
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof Player p && protectedForm(p) && !(event.getSource().getEntity() instanceof NntzEntity)) {
             event.setCanceled(true);
         }
@@ -40,7 +40,7 @@ public final class NntzFormGuard {
 
     /** Every player takes less damage (transformed players are also protected above). Part of the biblical master switch. */
     @SubscribeEvent
-    public static void reduceDamage(LivingHurtEvent event) {
+    public static void reduceDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof Player p && !p.level().isClientSide && NntzDivine.enabled()) {
             event.setAmount(event.getAmount() * (NntzForms.current(p) != null ? NntzDivine.FORM_DAMAGE_TAKEN : NntzDivine.DAMAGE_TAKEN));
         }
@@ -63,9 +63,8 @@ public final class NntzFormGuard {
 
     /** Health can't be set to 0 by other means, and the void can't keep a protected player. */
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        Player p = event.player;
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player p = event.getEntity();
         if (!(p instanceof ServerPlayer) || !protectedForm(p)) return;
         if (p.getHealth() <= 0.0F && p.isAlive()) p.setHealth(p.getMaxHealth());
         if (p.tickCount % 10 != 0) return;

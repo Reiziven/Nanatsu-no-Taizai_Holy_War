@@ -1,0 +1,31 @@
+{
+ "pattern": [
+  "DDD",
+  "ARV",
+  "DDD"
+ ],
+ "key": {
+  "D": {
+   "item": "nntz:super_mana"
+  },
+  "A": {
+   "item": "nntz:transform_rei"
+  },
+  "V": {
+   "item": "nntz:transform_divindade"
+  },
+  "R": {
+   "item": "nntz:excalibur"
+  }
+ },
+ "result": {
+  "id": "nntz:transform_caos",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

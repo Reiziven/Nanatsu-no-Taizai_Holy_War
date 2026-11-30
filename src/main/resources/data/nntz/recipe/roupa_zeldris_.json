@@ -1,0 +1,28 @@
+{
+ "pattern": [
+  "D D",
+  "DLD",
+  "ADA"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:c_branco"
+  },
+  "D": {
+   "item": "nntz:c_vermelho"
+  },
+  "A": {
+   "item": "nntz:c_preto"
+  }
+ },
+ "result": {
+  "id": "nntz:zeldris_",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

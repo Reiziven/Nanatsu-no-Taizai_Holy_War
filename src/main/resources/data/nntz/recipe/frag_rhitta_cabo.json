@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "SIS",
+  "SIS",
+  "III"
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:iron_mana"
+  },
+  "S": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "id": "nntz:rhitta_cabo",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

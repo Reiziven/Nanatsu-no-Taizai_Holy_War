@@ -9,16 +9,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class NntzGeoModel<T extends NntzGeo> extends GeoModel<T> {
     @Override
     public ResourceLocation getModelResource(T animatable) {
-        return new ResourceLocation(NntzMod.MODID, "geo/entity/" + animatable.def().geo() + ".geo.json");
+        return ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "geo/entity/" + animatable.def().geo() + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(T animatable) {
-        return new ResourceLocation(NntzMod.MODID, "textures/entity/" + animatable.def().tex() + ".png");
+        return ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "textures/entity/" + animatable.def().tex() + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(T animatable) {
-        return new ResourceLocation(NntzMod.MODID, "animations/entity/" + animatable.def().geo() + ".animation.json");
+        return ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "animations/entity/" + animatable.def().geo() + ".animation.json");
     }
 }

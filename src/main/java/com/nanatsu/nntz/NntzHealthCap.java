@@ -21,7 +21,7 @@ public final class NntzHealthCap {
     /** Must run before EntityAttributeCreationEvent (mod constructor is early enough). Safe to call twice. */
     public static void lift() {
         try {
-            if (!(Attributes.MAX_HEALTH instanceof RangedAttribute ranged)) return;
+            if (!(Attributes.MAX_HEALTH.value() instanceof RangedAttribute ranged)) return;
             if (ranged.getMaxValue() >= NEW_MAX) return;
             Field target = null;
             for (Field f : RangedAttribute.class.getDeclaredFields()) {
@@ -42,6 +42,6 @@ public final class NntzHealthCap {
     }
 
     public static boolean isLifted() {
-        return Attributes.MAX_HEALTH instanceof RangedAttribute r && r.getMaxValue() > VANILLA_MAX;
+        return Attributes.MAX_HEALTH.value() instanceof RangedAttribute r && r.getMaxValue() > VANILLA_MAX;
     }
 }

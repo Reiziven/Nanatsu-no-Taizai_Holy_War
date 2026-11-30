@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "nntz:holy_table"
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:survival_explosion_decay"
+    }
+   ]
+  }
+ ]
+}

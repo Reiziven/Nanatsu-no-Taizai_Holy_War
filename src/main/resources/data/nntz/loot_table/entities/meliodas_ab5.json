@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:entity",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "nntz:meliodas_ab5_spawn_egg",
+     "weight": 1
+    }
+   ]
+  }
+ ]
+}

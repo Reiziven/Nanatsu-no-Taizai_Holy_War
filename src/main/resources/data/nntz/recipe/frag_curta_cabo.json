@@ -1,0 +1,22 @@
+{
+ "pattern": [
+  "SSS",
+  "  S",
+  "S S"
+ ],
+ "key": {
+  "S": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "id": "nntz:curta_cabo",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

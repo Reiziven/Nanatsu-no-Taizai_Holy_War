@@ -7,10 +7,10 @@ import com.nanatsu.nntz.NntzMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,15 +19,14 @@ import java.util.Map;
  * Client side of the transformations: the aura around transformed players (all players in view) and the hold-Space
  * jump of the local player. Movement is decided by the client, so the jump needs nothing on the server.
  */
-@Mod.EventBusSubscriber(modid = NntzMod.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = NntzMod.MODID, value = Dist.CLIENT)
 public final class NntzFormClient {
     private NntzFormClient() {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        Player p = event.player;
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player p = event.getEntity();
         if (!p.level().isClientSide) return;
         boolean local = p == Minecraft.getInstance().player;
         NntzFormDefs.Form form = NntzForms.current(p);
@@ -72,15 +71,6 @@ public final class NntzFormClient {
         });
     }
 
-    /** Slow falling (1.21 lowers the gravity attribute by 60%, 1.20.1 has none): cancel 60% of gravity while falling. */
-    private static void slowFall(Player p, NntzFormDefs.Form form) {
-        boolean has = false;
-        for (NntzFormDefs.Effect e : form.effects()) if (e.id().equals("slow_falling")) has = true;
-        if (!has || p.onGround() || p.isInWater() || p.isInLava() || p.getAbilities().flying || p.isFallFlying()) return;
-        Vec3 m = p.getDeltaMovement();
-        if (m.y < 0.0D) p.setDeltaMovement(m.x, m.y + 0.08D * 0.6D, m.z);
-    }
-
     public static void reset() {
         boosting = false;
         wasOnGround = false;
@@ -91,7 +81,6 @@ public final class NntzFormClient {
      * player up until the jump reaches the height of the form. Letting go (or hitting a ceiling) ends it at once.
      */
     public static void tick(Player p, NntzFormDefs.Form form) {
-        slowFall(p, form);
         double max = maxHeight(form);
         if (max <= VANILLA_HEIGHT + 0.05D) return;
         boolean held = Minecraft.getInstance().options.keyJump.isDown();

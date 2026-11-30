@@ -1,0 +1,7 @@
+{
+ "replace": false,
+ "values": [
+  "nntz:magic_table",
+  "nntz:holy_table"
+ ]
+}

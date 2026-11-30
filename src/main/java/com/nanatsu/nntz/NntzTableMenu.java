@@ -10,6 +10,8 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -45,13 +47,14 @@ public class NntzTableMenu extends CraftingMenu {
         // slot 0 is the result, slots 1..9 the grid (CraftingMenu keeps both containers private)
         ResultContainer result = (ResultContainer) getSlot(0).container;
         CraftingContainer grid = (CraftingContainer) getSlot(1).container;
+        CraftingInput input = grid.asCraftInput();
 
         ItemStack out = ItemStack.EMPTY;
-        TableRecipe used = null;
+        RecipeHolder<TableRecipe> used = null;
         if (NntzConfig.craftsEnabled()) {
-            Optional<TableRecipe> found = level.getRecipeManager().getRecipeFor(TableRecipe.type(kind), grid, level);
+            Optional<RecipeHolder<TableRecipe>> found = level.getRecipeManager().getRecipeFor(TableRecipe.type(kind), input, level);
             if (found.isPresent()) {
-                ItemStack assembled = found.get().assemble(grid, level.registryAccess());
+                ItemStack assembled = found.get().value().assemble(input, level.registryAccess());
                 if (assembled.isItemEnabled(level.enabledFeatures())) {
                     out = assembled;
                     used = found.get();

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.level.entity.EntityTickList;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -36,7 +36,8 @@ import java.util.UUID;
  *       that refuse to disappear.</li>
  *   <li><b>ERASE</b> (strongest): FORCE, preceded by a teleport packet that throws the client-side ghost far away and followed by a removal
  *       packet for every player, and the erased type is refused re-entry into the world for a short time (mobs that "respawn"
- *       themselves or spawn a replacement when they are removed).</li>
+ *       themselves or spawn a replacement when they are removed). The removal reason recorded is {@code UNLOADED_WITH_PLAYER}
+ *       (not {@code DISCARDED}), so mods that bring an entity back through an item when it is killed / discarded do not trigger.</li>
  * </ol>
  * Everything here is wrapped in try/catch and falls back to the weaker step: a failing reflection lookup logs a warning, never crashes.
  * Players and nntz mobs are never touched.

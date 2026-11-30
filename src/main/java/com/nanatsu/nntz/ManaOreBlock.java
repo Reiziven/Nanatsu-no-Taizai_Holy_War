@@ -14,7 +14,7 @@ public class ManaOreBlock extends Block {
     }
 
     @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         return NntzConfig.craftsEnabled() ? super.getDrops(state, params) : List.of();
     }
 }

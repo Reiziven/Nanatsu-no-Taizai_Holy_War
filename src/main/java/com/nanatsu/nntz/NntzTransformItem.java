@@ -33,7 +33,7 @@ public class NntzTransformItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(form == null ? "tooltip.nntz.transform_remove" : "tooltip.nntz.transform"));
     }
 }

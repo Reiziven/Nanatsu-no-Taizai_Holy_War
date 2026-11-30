@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "DDD",
+  "LDL",
+  "DDD"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_fada"
+  },
+  "D": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "id": "nntz:transform_fada1",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

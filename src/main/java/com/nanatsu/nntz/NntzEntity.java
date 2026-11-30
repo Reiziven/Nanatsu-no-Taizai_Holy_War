@@ -33,12 +33,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Arrays;
@@ -56,7 +56,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
     public static final double MAX_JAVA_HEALTH = 1024.0;
     /** Melee reach of every mob, in blocks, measured between the two hitboxes (vanilla mobs only reach about 1). */
     public static final double MELEE_REACH = 3.0;
-    private static final ResourceLocation DAY_POWER_ID = new ResourceLocation(NntzMod.MODID, "day_power");
+    private static final ResourceLocation DAY_POWER_ID = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "day_power");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final NntzEntityDef def;
@@ -242,7 +242,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
             if (server.destroyBlock(bp, false)) broken++;
         }
         if (broken > 0) {
-            server.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,
+            server.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
                     net.minecraft.sounds.SoundSource.HOSTILE, 0.6F, 1.2F);
         }
         blinkCooldown = NntzConfig.teleportCooldown();
@@ -301,8 +301,8 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
                 && !level().getBlockState(below).is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK);
     }
 
-    private static final ResourceLocation CFG_SPEED_ID = new ResourceLocation(NntzMod.MODID, "config_speed");
-    private static final ResourceLocation CFG_DAMAGE_ID = new ResourceLocation(NntzMod.MODID, "config_damage");
+    private static final ResourceLocation CFG_SPEED_ID = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "config_speed");
+    private static final ResourceLocation CFG_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "config_damage");
 
     /** Speed and melee damage multipliers from the config (transient, re-applied every time the mob is created or loaded). */
     private void applyConfigMultipliers() {
@@ -311,18 +311,12 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
         applyMult(Attributes.ATTACK_DAMAGE, CFG_DAMAGE_ID, rankDamageMult() * NntzConfig.mult(def.name(), NntzConfig.Stat.DAMAGE));
     }
 
-    private void applyMult(net.minecraft.world.entity.ai.attributes.Attribute attribute,
+    private void applyMult(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
                            ResourceLocation id, double mult) {
         var inst = getAttribute(attribute);
         if (inst == null) return;
-        UUID modId = modifierUuid(id);
-        inst.removeModifier(modId);
-        if (mult != 1.0D) inst.addTransientModifier(new AttributeModifier(modId, id.toString(), mult - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL));
-    }
-
-    /** 1.20.1 identifies attribute modifiers by UUID, so derive a stable one from the modifier's namespaced id. */
-    private static UUID modifierUuid(ResourceLocation id) {
-        return UUID.nameUUIDFromBytes(id.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        inst.removeModifier(id);
+        if (mult != 1.0D) inst.addTransientModifier(new AttributeModifier(id, mult - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
     /** Highest max health an entity can have: the lifted cap, or vanilla's 1024 if lifting failed. */
@@ -619,12 +613,12 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
     @Override
     public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
             net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType reason,
-            net.minecraft.world.entity.SpawnGroupData groupData, net.minecraft.nbt.CompoundTag dataTag) {
+            net.minecraft.world.entity.SpawnGroupData groupData) {
         if (reason == net.minecraft.world.entity.MobSpawnType.NATURAL
                 || reason == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) {
             getPersistentData().putBoolean("nntz_natural", true);
         }
-        return super.finalizeSpawn(level, difficulty, reason, groupData, dataTag);
+        return super.finalizeSpawn(level, difficulty, reason, groupData);
     }
 
     @Override
@@ -693,17 +687,17 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
         return (def == null || other != threatEntity) && super.isAlliedTo(other);
     }
 
+    // ------------------------------------------------------------------ boss tag
+    /** The stronger beings are tagged as bosses in code (see {@link NntzRank#isBoss}); no boss bar is shown. */
+    public boolean isBoss() {
+        return def != null && NntzRank.isBoss(def);
+    }
+
     // ------------------------------------------------------------------ ambient aura (client only)
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide) NntzAura.tick(this); // slow blinking sparkles around the strong beings, see NntzAura
-    }
-
-    // ------------------------------------------------------------------ boss tag
-    /** The stronger beings are tagged as bosses in code (see {@link NntzRank#isBoss}); no boss bar is shown. */
-    public boolean isBoss() {
-        return def != null && NntzRank.isBoss(def);
     }
 
     // ------------------------------------------------------------------ biblical ranks
@@ -1190,11 +1184,10 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
             activeBoost = want;
             var attack = getAttribute(Attributes.ATTACK_DAMAGE);
             if (attack != null) {
-                UUID modId = modifierUuid(DAY_POWER_ID);
-                attack.removeModifier(modId);
+                attack.removeModifier(DAY_POWER_ID);
                 if (want != null && want.attackMult() != 1.0) {
-                    attack.addTransientModifier(new AttributeModifier(modId, DAY_POWER_ID.toString(), want.attackMult() - 1.0,
-                            AttributeModifier.Operation.MULTIPLY_TOTAL));
+                    attack.addOrUpdateTransientModifier(new AttributeModifier(DAY_POWER_ID, want.attackMult() - 1.0,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
                 }
             }
         }

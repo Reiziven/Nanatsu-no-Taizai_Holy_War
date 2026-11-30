@@ -9,11 +9,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -28,7 +28,7 @@ import java.util.UUID;
  * guardian remembers every anchored being and, if one is missing from its level although it is alive and was not unloaded, it clears
  * the removal flag and adds it to the world again where it stood. It also pulls beings that fell out of the world back up.
  */
-@Mod.EventBusSubscriber(modid = NntzMod.MODID)
+@EventBusSubscriber(modid = NntzMod.MODID)
 public final class NntzGuardian {
     private NntzGuardian() {}
 
@@ -82,9 +82,8 @@ public final class NntzGuardian {
     // ------------------------------------------------------------------------------------------------ events
 
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.level instanceof ServerLevel level)) return;
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
         NntzErase.process(level);
         if (ANCHORS.isEmpty() || level.getGameTime() % NntzConfig.guardianInterval() != 0) return;
         check(level);

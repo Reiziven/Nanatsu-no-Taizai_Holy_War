@@ -1,0 +1,34 @@
+{
+ "pattern": [
+  "A V",
+  " L ",
+  "R P"
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_fada3"
+  },
+  "A": {
+   "item": "nntz:transform_amor"
+  },
+  "V": {
+   "item": "nntz:transform_verdade"
+  },
+  "R": {
+   "item": "nntz:transform_retencao"
+  },
+  "P": {
+   "item": "nntz:transform_pureza"
+  }
+ },
+ "result": {
+  "id": "nntz:transform_king_black",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

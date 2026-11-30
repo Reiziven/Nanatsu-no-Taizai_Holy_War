@@ -1,6 +1,6 @@
 package com.nanatsu.nntz;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,63 +18,63 @@ import java.util.Map;
 public final class NntzConfig {
     private NntzConfig() {}
 
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue CLOTHES_ENCHANTABLE;
-    public static final ForgeConfigSpec.BooleanValue CRAFTS_ENABLED;
-    public static final ForgeConfigSpec.BooleanValue NATURAL_SPAWNING;
-    public static final ForgeConfigSpec.DoubleValue SPAWN_DENSITY;
-    public static final ForgeConfigSpec.DoubleValue OVERWORLD_DENSITY;
-    public static final ForgeConfigSpec.BooleanValue TELEPORT_ENABLED;
-    public static final ForgeConfigSpec.DoubleValue TELEPORT_MIN_HEALTH;
-    public static final ForgeConfigSpec.IntValue TELEPORT_COOLDOWN;
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue CLOTHES_ENCHANTABLE;
+    public static final ModConfigSpec.BooleanValue CRAFTS_ENABLED;
+    public static final ModConfigSpec.BooleanValue NATURAL_SPAWNING;
+    public static final ModConfigSpec.DoubleValue SPAWN_DENSITY;
+    public static final ModConfigSpec.DoubleValue OVERWORLD_DENSITY;
+    public static final ModConfigSpec.BooleanValue TELEPORT_ENABLED;
+    public static final ModConfigSpec.DoubleValue TELEPORT_MIN_HEALTH;
+    public static final ModConfigSpec.IntValue TELEPORT_COOLDOWN;
     // ---- biblical ranks (see NntzRank / NntzDivine)
     /** Who can hurt a GREATER being. */
     public enum HurtPolicy { NOBODY, SUPREME_ONLY, GREATER_AND_ABOVE, ANY_NNTZ }
     /** How a foreign entity is removed once a ranked being has hit it enough times (see NntzErase). */
     public enum EraseMode { DISCARD, FORCE, ERASE }
 
-    public static final ForgeConfigSpec.BooleanValue BIBLICAL_ENABLED;
-    public static final ForgeConfigSpec.DoubleValue LESSER_MIN_DAMAGE;
-    public static final ForgeConfigSpec.BooleanValue LESSER_BLOCK_KILL;
-    public static final ForgeConfigSpec.EnumValue<HurtPolicy> GREATER_HURT_BY;
-    public static final ForgeConfigSpec.BooleanValue GREATER_ANCHORED;
-    public static final ForgeConfigSpec.BooleanValue SUPREME_ANCHORED;
-    public static final ForgeConfigSpec.EnumValue<HurtPolicy> SUPREME_HURT_BY;
-    public static final ForgeConfigSpec.IntValue GREATER_ERASE_HITS;
-    public static final ForgeConfigSpec.IntValue SUPREME_ERASE_HITS;
-    public static final ForgeConfigSpec.BooleanValue KEEP_LOADED;
-    public static final ForgeConfigSpec.BooleanValue FORM_PROTECT;
-    public static final ForgeConfigSpec.IntValue FORM_ERASE_HITS;
+    public static final ModConfigSpec.BooleanValue BIBLICAL_ENABLED;
+    public static final ModConfigSpec.DoubleValue LESSER_MIN_DAMAGE;
+    public static final ModConfigSpec.BooleanValue LESSER_BLOCK_KILL;
+    public static final ModConfigSpec.EnumValue<HurtPolicy> GREATER_HURT_BY;
+    public static final ModConfigSpec.BooleanValue GREATER_ANCHORED;
+    public static final ModConfigSpec.BooleanValue SUPREME_ANCHORED;
+    public static final ModConfigSpec.EnumValue<HurtPolicy> SUPREME_HURT_BY;
+    public static final ModConfigSpec.IntValue GREATER_ERASE_HITS;
+    public static final ModConfigSpec.IntValue SUPREME_ERASE_HITS;
+    public static final ModConfigSpec.BooleanValue KEEP_LOADED;
+    public static final ModConfigSpec.BooleanValue FORM_PROTECT;
+    public static final ModConfigSpec.IntValue FORM_ERASE_HITS;
     /** One rank per transformation, keyed by form id. */
-    public static final Map<String, ForgeConfigSpec.EnumValue<NntzRank>> FORM_RANKS = new LinkedHashMap<>();
-    public static final ForgeConfigSpec.EnumValue<EraseMode> ERASE_MODE;
-    public static final ForgeConfigSpec.EnumValue<EraseMode> SUPREME_ERASE_MODE;
-    public static final ForgeConfigSpec.BooleanValue ERASE_ESCALATE;
-    public static final ForgeConfigSpec.IntValue ANTI_RESPAWN_TICKS;
-    public static final ForgeConfigSpec.BooleanValue THREAT_ENABLED;
-    public static final ForgeConfigSpec.IntValue THREAT_SECONDS;
-    public static final ForgeConfigSpec.IntValue THREAT_RADIUS;
-    public static final ForgeConfigSpec.ConfigValue<String> ERASE_BLACKLIST;
-    public static final ForgeConfigSpec.ConfigValue<String> MID_ENTITIES;
-    public static final ForgeConfigSpec.IntValue MID_ERASE_HITS;
-    public static final ForgeConfigSpec.BooleanValue HEALTH_GUARD_LESSER;
-    public static final ForgeConfigSpec.BooleanValue HEALTH_GUARD_GREATER;
-    public static final ForgeConfigSpec.BooleanValue HEALTH_GUARD_SUPREME;
-    public static final ForgeConfigSpec.IntValue GUARDIAN_INTERVAL;
+    public static final Map<String, ModConfigSpec.EnumValue<NntzRank>> FORM_RANKS = new LinkedHashMap<>();
+    public static final ModConfigSpec.EnumValue<EraseMode> ERASE_MODE;
+    public static final ModConfigSpec.EnumValue<EraseMode> SUPREME_ERASE_MODE;
+    public static final ModConfigSpec.BooleanValue ERASE_ESCALATE;
+    public static final ModConfigSpec.IntValue ANTI_RESPAWN_TICKS;
+    public static final ModConfigSpec.BooleanValue THREAT_ENABLED;
+    public static final ModConfigSpec.IntValue THREAT_SECONDS;
+    public static final ModConfigSpec.IntValue THREAT_RADIUS;
+    public static final ModConfigSpec.ConfigValue<String> ERASE_BLACKLIST;
+    public static final ModConfigSpec.ConfigValue<String> MID_ENTITIES;
+    public static final ModConfigSpec.IntValue MID_ERASE_HITS;
+    public static final ModConfigSpec.BooleanValue HEALTH_GUARD_LESSER;
+    public static final ModConfigSpec.BooleanValue HEALTH_GUARD_GREATER;
+    public static final ModConfigSpec.BooleanValue HEALTH_GUARD_SUPREME;
+    public static final ModConfigSpec.IntValue GUARDIAN_INTERVAL;
     /** One rank per walking mob, keyed by registry name. */
-    public static final Map<String, ForgeConfigSpec.EnumValue<NntzRank>> RANKS = new LinkedHashMap<>();
+    public static final Map<String, ModConfigSpec.EnumValue<NntzRank>> RANKS = new LinkedHashMap<>();
 
     /** One template per spawnable mob, keyed by registry name. */
-    public static final Map<String, ForgeConfigSpec.EnumValue<NntzSpawns.Template>> SPAWN_TEMPLATES = new LinkedHashMap<>();
+    public static final Map<String, ModConfigSpec.EnumValue<NntzSpawns.Template>> SPAWN_TEMPLATES = new LinkedHashMap<>();
 
     /** Multipliers of one mob (or the global ones that apply to all of them). 1.0 = unchanged. */
-    public record Mult(ForgeConfigSpec.DoubleValue health, ForgeConfigSpec.DoubleValue damage,
-                       ForgeConfigSpec.DoubleValue speed, ForgeConfigSpec.DoubleValue regen) {}
+    public record Mult(ModConfigSpec.DoubleValue health, ModConfigSpec.DoubleValue damage,
+                       ModConfigSpec.DoubleValue speed, ModConfigSpec.DoubleValue regen) {}
 
     public static final Mult GLOBAL_MULT;
     public static final Map<String, Mult> MOB_MULTS = new LinkedHashMap<>();
 
-    private static Mult defineMult(ForgeConfigSpec.Builder b) {
+    private static Mult defineMult(ModConfigSpec.Builder b) {
         return new Mult(
                 b.comment("Effective health: incoming damage is divided by this (2.0 = takes half the damage). Max health itself is not changed.")
                         .defineInRange("health", 1.0D, 0.01D, 100.0D),
@@ -84,7 +84,7 @@ public final class NntzConfig {
     }
 
     static {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         CLOTHES_ENCHANTABLE = b
                 .comment("Can the clothes (and boss leggings) be enchanted? Applies to the enchanting table, anvil and books.")
                 .define("clothesEnchantable", false);
@@ -117,7 +117,7 @@ public final class NntzConfig {
                 "NOBODY = truly invulnerable | SUPREME_ONLY | GREATER_AND_ABOVE = other greater / supreme beings | ANY_NNTZ = any nntz mob or transformed player (default).")
                 .defineEnum("hurtBy", HurtPolicy.ANY_NNTZ);
         GREATER_ANCHORED = b.comment("true = a GREATER being also cannot be discarded / removed by commands or other mods (like SUPREME ones).")
-                .define("anchored", false);
+                .define("anchored", true);
         GREATER_ERASE_HITS = b.comment("After this many hits on the same NON-nntz entity, a GREATER being erases it (see [biblical.erase]).",
                 "-1 = never | 0 = INSTANTLY, as soon as the entity is its target or it touches it (to beat mobs that erase themselves on tick 1) | N = after N hits.")
                 .defineInRange("eraseAfterHits", 3, -1, 1000);
@@ -135,7 +135,7 @@ public final class NntzConfig {
                 .define("protect", true);
         FORM_ERASE_HITS = b.comment("After this many hits on the same NON-nntz entity, a transformed player erases it (see [biblical.erase]).",
                 "-1 = never | 0 = instantly on the first hit | N = after N hits. Players and nntz mobs are never erased.")
-                .defineInRange("eraseAfterHits", 3, -1, 1000);
+                .defineInRange("eraseAfterHits", 0, -1, 1000);
         b.comment("Rank of every transformation: decides what a player in that form can hurt. A SUPREME form can hurt SUPREME beings,",
                 "a GREATER form (and above) can hurt GREATER beings, a LESSER form hurts like a normal player. NONE = normal.").push("ranks");
         for (NntzFormDefs.Form f : NntzFormDefs.ALL) {
@@ -234,7 +234,7 @@ public final class NntzConfig {
         SPEC = b.build();
     }
 
-    private static boolean read(ForgeConfigSpec.BooleanValue value, boolean fallback) {
+    private static boolean read(ModConfigSpec.BooleanValue value, boolean fallback) {
         try {
             return value.get();
         } catch (IllegalStateException notLoadedYet) {
@@ -271,7 +271,7 @@ public final class NntzConfig {
     }
 
     public static NntzSpawns.Template template(String entityName) {
-        ForgeConfigSpec.EnumValue<NntzSpawns.Template> v = SPAWN_TEMPLATES.get(entityName);
+        ModConfigSpec.EnumValue<NntzSpawns.Template> v = SPAWN_TEMPLATES.get(entityName);
         if (v == null) return NntzSpawns.Template.DEFAULT;
         try {
             return v.get();
@@ -282,7 +282,7 @@ public final class NntzConfig {
 
     public enum Stat { HEALTH, DAMAGE, SPEED, REGEN }
 
-    private static double get(ForgeConfigSpec.DoubleValue v) {
+    private static double get(ModConfigSpec.DoubleValue v) {
         try {
             return v.get();
         } catch (IllegalStateException notLoadedYet) {
@@ -290,7 +290,7 @@ public final class NntzConfig {
         }
     }
 
-    private static ForgeConfigSpec.DoubleValue pick(Mult m, Stat stat) {
+    private static ModConfigSpec.DoubleValue pick(Mult m, Stat stat) {
         return switch (stat) {
             case HEALTH -> m.health();
             case DAMAGE -> m.damage();
@@ -341,7 +341,7 @@ public final class NntzConfig {
 
     /** Configured rank of a mob (the default rule if the config is not loaded or has no entry). */
     public static NntzRank rank(NntzEntityDef def) {
-        ForgeConfigSpec.EnumValue<NntzRank> v = RANKS.get(def.name());
+        ModConfigSpec.EnumValue<NntzRank> v = RANKS.get(def.name());
         if (v == null) return NntzRank.NONE;
         return safe(v::get, NntzRank.defaultFor(def));
     }
@@ -458,7 +458,7 @@ public final class NntzConfig {
 
     /** Rank of a transformation (the default rule if the config is not loaded). */
     public static NntzRank formRank(NntzFormDefs.Form form) {
-        ForgeConfigSpec.EnumValue<NntzRank> v = FORM_RANKS.get(form.id());
+        ModConfigSpec.EnumValue<NntzRank> v = FORM_RANKS.get(form.id());
         return v == null ? NntzRank.NONE : safe(v::get, NntzRank.defaultFor(form));
     }
 

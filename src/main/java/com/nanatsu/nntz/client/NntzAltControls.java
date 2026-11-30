@@ -2,22 +2,22 @@ package com.nanatsu.nntz.client;
 
 import com.nanatsu.nntz.NntzAbilitySwitch;
 import com.nanatsu.nntz.NntzForms;
-import com.nanatsu.nntz.NntzFormSync;
 import com.nanatsu.nntz.NntzMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
  * Alt controls while transformed: hold Alt and scroll the mouse wheel to choose the ability (the hotbar does not scroll),
  * hold Alt and press the left button to use it (no attack). The abilities themselves live in NntzFormAbilities (server side).
  */
-@Mod.EventBusSubscriber(modid = NntzMod.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = NntzMod.MODID, value = Dist.CLIENT)
 public final class NntzAltControls {
     private NntzAltControls() {}
 
@@ -32,10 +32,10 @@ public final class NntzAltControls {
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (!Screen.hasAltDown() || !active(mc)) return;
-        double delta = event.getScrollDelta();
+        double delta = event.getScrollDeltaY();
         if (delta == 0) return;
         event.setCanceled(true);
-        NntzFormSync.CHANNEL.sendToServer(new NntzAbilitySwitch.FormAbilityMessage(delta > 0 ? 1 : -1));
+        PacketDistributor.sendToServer(new NntzAbilitySwitch.FormAbilityPayload(delta > 0 ? 1 : -1));
     }
 
     @SubscribeEvent
@@ -46,7 +46,7 @@ public final class NntzAltControls {
             if (!Screen.hasAltDown() || !active(mc)) return;
             event.setCanceled(true); // no attack / block breaking
             holding = true;
-            NntzFormSync.CHANNEL.sendToServer(new NntzAbilitySwitch.FormAbilityMessage(0));
+            PacketDistributor.sendToServer(new NntzAbilitySwitch.FormAbilityPayload(0));
         } else if (event.getAction() == GLFW.GLFW_RELEASE) {
             release();
         }
@@ -54,8 +54,8 @@ public final class NntzAltControls {
 
     /** Alt or the left button was let go (or a screen opened): tell the server so held abilities end. */
     @SubscribeEvent
-    public static void onTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !holding) return;
+    public static void onTick(ClientTickEvent.Post event) {
+        if (!holding) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.screen != null || !Screen.hasAltDown()
                 || GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_PRESS) {
@@ -66,6 +66,6 @@ public final class NntzAltControls {
     private static void release() {
         if (!holding) return;
         holding = false;
-        NntzFormSync.CHANNEL.sendToServer(new NntzAbilitySwitch.FormAbilityMessage(2));
+        PacketDistributor.sendToServer(new NntzAbilitySwitch.FormAbilityPayload(2));
     }
 }

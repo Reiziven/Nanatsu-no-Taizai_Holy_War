@@ -12,7 +12,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +38,8 @@ public final class NntzDimensionSpawner {
     private static final int MIN_DIST = 24;
     private static final int MAX_DIST = 56;
 
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.level instanceof ServerLevel level)) return;
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
         if (level.getGameTime() % INTERVAL != 0) return;
         if (level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
                 && level.getGameTime() % OVERWORLD_INTERVAL != 0) return;
@@ -143,7 +142,7 @@ public final class NntzDimensionSpawner {
                 mob.removeInternally();
                 continue;
             }
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null, null);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null);
             level.addFreshEntityWithPassengers(mob);
             any = true;
         }

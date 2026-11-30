@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  "IS ",
+  "   "
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:harritt_arrow"
+  },
+  "S": {
+   "item": "nntz:harritt_bow"
+  }
+ },
+ "result": {
+  "id": "nntz:harritt",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

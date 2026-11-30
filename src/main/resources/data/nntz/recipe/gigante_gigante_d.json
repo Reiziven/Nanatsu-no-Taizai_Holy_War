@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "   ",
+  " C ",
+  " L "
+ ],
+ "key": {
+  "L": {
+   "item": "nntz:transform_tornado"
+  },
+  "C": {
+   "item": "nntz:transform_gigante2"
+  }
+ },
+ "result": {
+  "id": "nntz:transform_gigante_d",
+  "count": 1
+ },
+ "type": "nntz:magic_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

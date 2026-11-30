@@ -13,14 +13,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -52,7 +52,7 @@ public final class NntzSpawns {
             Set.of("armor_stand", "stone", "portal", "npc", "clone", "dakonblackrose", "dakonblackrose1", "tnt");
 
     private static final TagKey<Biome> C_IS_DESERT =
-            TagKey.create(Registries.BIOME, new ResourceLocation("c", "is_desert"));
+            TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", "is_desert"));
 
     /** Maximum share nntz mobs may take of a biome's creature spawn list (see {@link #dilution}). */
     private static final double CREATURE_SHARE_CAP = 0.85D;
@@ -317,7 +317,7 @@ public final class NntzSpawns {
     // ------------------------------------------------------------------------------------------------------------------
 
     private static final TagKey<Biome> AETHER_TAG =
-            TagKey.create(Registries.BIOME, new ResourceLocation("aether", "is_aether"));
+            TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("aether", "is_aether"));
 
     private static boolean isAether(Holder<Biome> b) {
         return b.unwrapKey().map(k -> k.location().getNamespace().equals("aether")).orElse(false) || b.is(AETHER_TAG);
@@ -464,13 +464,13 @@ public final class NntzSpawns {
         return Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
-    public static void registerPlacements(SpawnPlacementRegisterEvent event) {
+    public static void registerPlacements(RegisterSpawnPlacementsEvent event) {
         for (NntzMod.Registered<NntzEntity> r : NntzMod.MOBS) {
             NntzEntityDef d = r.def();
             if (!spawnable(d)) continue;
-            event.register(r.type().get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            event.register(r.type().get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (type, level, reason, pos, random) -> canSpawn(d, type, level, reason, pos, random),
-                    SpawnPlacementRegisterEvent.Operation.REPLACE);
+                    RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
     }
 }

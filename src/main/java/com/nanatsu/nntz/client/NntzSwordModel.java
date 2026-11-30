@@ -19,19 +19,19 @@ public class NntzSwordModel extends GeoModel<NntzSwordItem> {
 
     @Override
     public ResourceLocation getModelResource(NntzSwordItem item) {
-        return new ResourceLocation(NntzMod.MODID, "geo/item/" + item.swordName() + ".geo.json");
+        return ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "geo/item/" + item.swordName() + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(NntzSwordItem item) {
         String name = item.swordName();
         String entityTex = ENTITY_TEXTURES.get(name);
-        return new ResourceLocation(NntzMod.MODID,
+        return ResourceLocation.fromNamespaceAndPath(NntzMod.MODID,
                 entityTex != null ? "textures/entity/" + entityTex + ".png" : "textures/item/" + name + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(NntzSwordItem item) {
-        return new ResourceLocation(NntzMod.MODID, "animations/item/sword.animation.json");
+        return ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "animations/item/sword.animation.json");
     }
 }

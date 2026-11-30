@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class NntzWaterOverlay {
     private NntzWaterOverlay() {}
 
-    public static final ResourceLocation TEXTURE = new ResourceLocation(NntzMod.MODID, "textures/misc/water_form.png");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, "textures/misc/water_form.png");
 
     /** Translucent, unlit, with the texture scrolling over the surface so the water seems to move. */
     public static RenderType renderType() {

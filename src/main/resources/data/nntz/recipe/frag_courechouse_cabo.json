@@ -1,0 +1,25 @@
+{
+ "pattern": [
+  "SII",
+  "ISS",
+  "SII"
+ ],
+ "key": {
+  "I": {
+   "item": "nntz:iron_mana"
+  },
+  "S": {
+   "item": "nntz:super_mana"
+  }
+ },
+ "result": {
+  "id": "nntz:courechouse_cabo",
+  "count": 1
+ },
+ "type": "nntz:holy_table",
+ "neoforge:conditions": [
+  {
+   "type": "nntz:crafts_enabled"
+  }
+ ]
+}

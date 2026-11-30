@@ -12,11 +12,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import java.util.Set;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.joml.Vector3f;
 
 /**
@@ -92,9 +92,8 @@ public final class NntzCounter {
     }
 
     @SubscribeEvent
-    public static void onTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.player instanceof ServerPlayer p) || !active(p)) return;
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !active(p)) return;
         ServerLevel level = p.serverLevel();
         double a = p.tickCount * 0.6;
         for (int i = 0; i < 2; i++) {
@@ -104,7 +103,7 @@ public final class NntzCounter {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onDamage(LivingHurtEvent event) {
+    public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity player = event.getEntity();
         if (!(player instanceof ServerPlayer || isCounterMob(player)) || !active(player)) return;
         if (!(player.level() instanceof ServerLevel level)) return;
