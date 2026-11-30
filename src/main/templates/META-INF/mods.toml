@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''Entities, models and basic animations converted from the Nanatsu no Taizai Bedrock addon. This mod is made for an older version of NeoForge/Forge (Minecraft 1.20.1).'''
+
+# The [[mixins]] block is not used on Forge; the mixin configuration is declared through the
+# "MixinConfigs" manifest attribute (see build.gradle).
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="[${forge_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.7,5)"
+    ordering="AFTER"
+    side="BOTH"
