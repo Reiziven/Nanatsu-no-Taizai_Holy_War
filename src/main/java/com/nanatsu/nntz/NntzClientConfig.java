@@ -16,6 +16,7 @@ public final class NntzClientConfig {
     public static final ForgeConfigSpec.BooleanValue AURA_HALO;
     public static final ForgeConfigSpec.BooleanValue AURA_FORMS;
     public static final ForgeConfigSpec.IntValue AURA_DISTANCE;
+    public static final ForgeConfigSpec.BooleanValue FORM_EYES;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -27,6 +28,12 @@ public final class NntzClientConfig {
         AURA_HALO = b.comment("Slowly rotating ring of sparkles above the head of angels.").define("halo", true);
         AURA_DISTANCE = b.comment("Only draw the aura of beings closer than this many blocks (the game never draws particles beyond 32).")
                 .defineInRange("distance", 32, 8, 32);
+        b.pop();
+        b.comment("Look of the transformation models drawn on players.").push("transformations");
+        FORM_EYES = b.comment("Draw the eye models of transformations (demon / angel / fairy eyes...). They are not perfect and can be",
+                        "bigger than your skin's own eyes: set to false to keep only your own eyes. Applies to every player you see.",
+                        "(Eyes and marks are never drawn on your own player in first person, whatever this says.)")
+                .define("eyes", true);
         b.pop();
         SPEC = b.build();
     }

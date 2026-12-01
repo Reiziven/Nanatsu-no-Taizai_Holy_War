@@ -2,6 +2,9 @@ package com.nanatsu.nntz;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,6 +41,9 @@ public class NntzEffectEntity extends Entity implements NntzGeo {
     /** Multiplies every projectile's Bedrock impact damage. Lower it (e.g. 0.25) if shots hurt players too much. */
     public static final float PROJECTILE_DAMAGE_SCALE = 1.0f;
 
+    /** Radius of a Holy Barrier sphere (0 = an ordinary effect). The barrier owns the entity's lifetime: see {@link NntzHolyBarrier}. */
+    private static final EntityDataAccessor<Float> BARRIER_RADIUS = SynchedEntityData.defineId(NntzEffectEntity.class, EntityDataSerializers.FLOAT);
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final NntzEntityDef def;
 
@@ -56,6 +62,21 @@ public class NntzEffectEntity extends Entity implements NntzGeo {
         return def;
     }
 
+    /** Radius of the Holy Barrier this entity draws, or 0 when it is a normal effect. */
+    public float barrierRadius() {
+        return entityData.get(BARRIER_RADIUS);
+    }
+
+    public void setBarrierRadius(float radius) {
+        entityData.set(BARRIER_RADIUS, radius);
+    }
+
+    /** A barrier's sphere is rebuilt by the barrier itself, so it is never written to the world save. */
+    @Override
+    public boolean shouldBeSaved() {
+        return barrierRadius() <= 0.0f && super.shouldBeSaved();
+    }
+
     /** Turns this effect into a projectile fired by {@code shooter} (a mob or a player). Call before adding it to the level. */
     public void launch(LivingEntity shooter, Vec3 velocity, NntzCombat.Proj stats) {
         this.owner = shooter;
@@ -69,6 +90,7 @@ public class NntzEffectEntity extends Entity implements NntzGeo {
     public void tick() {
         super.tick();
         if (proj == null) {
+            if (barrierRadius() > 0.0f) return; // a Holy Barrier sphere stays until the barrier discards it
             if (!level().isClientSide && tickCount > (def.name().equals("hellblaze_wave") ? 400 : LIFETIME_TICKS)) discard();
             return;
         }
@@ -144,6 +166,7 @@ public class NntzEffectEntity extends Entity implements NntzGeo {
 
     @Override
     protected void defineSynchedData() {
+        entityData.define(BARRIER_RADIUS, 0.0f);
     }
 
     @Override

@@ -35,7 +35,8 @@ public final class NntzFormAbilities {
         BLACK_HOLE("ability.nntz.black_hole"),
         SWORD_RAIN("ability.nntz.sword_rain"),
         JUDGMENT_PILLAR("ability.nntz.judgment_pillar"),
-        HELLBLAZE_WAVE("ability.nntz.hellblaze_wave");
+        HELLBLAZE_WAVE("ability.nntz.hellblaze_wave"),
+        HOLY_BARRIER("ability.nntz.holy_barrier");
 
         final String langKey;
 
@@ -83,6 +84,7 @@ public final class NntzFormAbilities {
         NntzEntityDef mob = form == null ? null : NntzRegen.matchedMob(form);
         if (mob != null) addMobAbilities(out, form, mob);
         if (NntzHolyArk.hasArk(form)) out.add(Ability.HOLY_ARK); // goddess clan, GREATER and above
+        if (NntzHolyBarrier.hasBarrier(form)) out.add(Ability.HOLY_BARRIER); // archangel / supreme deity forms (config holyBarrier.forms)
         if (NntzSkills.hasSkill(NntzSkills.Type.BLACK_HOLE, form)) out.add(Ability.BLACK_HOLE); // demon clan, GREATER and above
         if (NntzSkills.hasSkill(NntzSkills.Type.SWORD_RAIN, form)) out.add(Ability.SWORD_RAIN); // hybrids, GREATER and above
         if (NntzSkills.hasSkill(NntzSkills.Type.HELLBLAZE_WAVE, form)) out.add(Ability.HELLBLAZE_WAVE); // assault / assault2
@@ -129,6 +131,11 @@ public final class NntzFormAbilities {
             return;
         }
         Ability ability = list.get(selectedIndex(player, list.size()));
+        if (ability == Ability.HOLY_BARRIER && NntzHolyBarrier.isActive(player)) { // lowering the barrier is never blocked by a cooldown
+            NntzHolyBarrier.toggle(player);
+            player.swing(InteractionHand.MAIN_HAND, true);
+            return;
+        }
         if (onCooldown(player)) { // a sword ability (or another form ability) was used a moment ago
             player.displayClientMessage(Component.translatable("message.nntz.ability_cooldown"), true);
             return;
@@ -153,6 +160,11 @@ public final class NntzFormAbilities {
                 return;
             }
             cooldown = skill.cooldownSeconds * 20;
+        } else if (ability == Ability.HOLY_BARRIER) {
+            // lasts until it expires or is lowered (use it again); the cooldown starts when it ends
+            NntzHolyBarrier.toggle(player);
+            player.swing(InteractionHand.MAIN_HAND, true);
+            return;
         } else if (ability == Ability.HOLY_ARK) {
             NntzHolyArk.castByPlayer(player);
             cooldown = NntzHolyArk.COOLDOWN_SECONDS * 20;

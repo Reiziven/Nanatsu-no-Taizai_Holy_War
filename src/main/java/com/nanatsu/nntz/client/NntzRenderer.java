@@ -1,6 +1,7 @@
 package com.nanatsu.nntz.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.nanatsu.nntz.NntzEffectEntity;
 import com.nanatsu.nntz.NntzEntityDef;
 import com.nanatsu.nntz.NntzGeo;
 import com.nanatsu.nntz.NntzWaterForm;
@@ -35,7 +36,8 @@ public class NntzRenderer<T extends Entity & NntzGeo> extends GeoEntityRenderer<
             return;
         }
         if (shape != null) {
-            NntzShapeRenderer.draw(shape, entity.tickCount, partialTick, poseStack, bufferSource, entity.getId());
+            float barrier = entity instanceof NntzEffectEntity fx ? fx.barrierRadius() : 0.0f; // Holy Barrier: its own size, never fades
+            NntzShapeRenderer.draw(shape, entity.tickCount, partialTick, poseStack, bufferSource, entity.getId(), barrier);
             return;
         }
         water = NntzWaterForm.clientActive(entity);

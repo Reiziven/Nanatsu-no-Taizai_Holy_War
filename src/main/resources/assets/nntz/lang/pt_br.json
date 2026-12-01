@@ -473,5 +473,8 @@
  "item.nntz.mael": "Fragmento Da Divindade Suprema Graça Do Sol",
  "item.nntz.sariel": "Fragmento Da Divindade Suprema Graça Do Tornado",
  "item.nntz.tarmiel": "Fragmento Da Divindade Suprema Graça Do Oceano",
- "item.nntz.ryudoshel": "Fragmento Da Divindade Suprema Graça Flash"
+ "item.nntz.ryudoshel": "Fragmento Da Divindade Suprema Graça Flash",
+ "ability.nntz.holy_barrier": "Habilidade: Barreira Sagrada",
+ "message.nntz.holy_barrier_up": "Barreira Sagrada erguida",
+ "message.nntz.holy_barrier_down": "Barreira Sagrada recolhida"
 }

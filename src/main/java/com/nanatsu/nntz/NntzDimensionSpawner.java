@@ -143,6 +143,10 @@ public final class NntzDimensionSpawner {
                 mob.removeInternally();
                 continue;
             }
+            if (NntzHolyBarrier.blocksSpawn(level, mob, mob.position())) { // this spawner does not go through the spawn event
+                mob.removeInternally();
+                continue;
+            }
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.NATURAL, null, null);
             level.addFreshEntityWithPassengers(mob);
             any = true;
