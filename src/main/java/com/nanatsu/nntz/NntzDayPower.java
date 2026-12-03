@@ -7,7 +7,7 @@ import java.util.Map;
  * here apply on top while it is day or night, and a mob can also swap into another form at dawn / dusk.
  *
  * <pre>
- *   power ladder   Ryudoshel  &lt;  Escanor (day)  &lt;  Mael (day)
+ *   power ladder   Ryudoshel  &lt;  Escanor (day)  &lt;  Mael (day) = Meliodas assault = Elizabeth (angel)
  *   Mael at night  = Ryudoshel (7200 HP, 115 melee, 140 projectile)
  *   Escanor        = Escanor-noite at night, back to Escanor at dawn (stronger than Ryudoshel, weaker than Mael)
  * </pre>
@@ -35,8 +35,14 @@ public final class NntzDayPower {
     private static final double MAEL_MELEE = 190.0D;
     private static final double RYUDOSHEL_MELEE = 115.0D;
     private static final Power MAEL = new Power(
-            new Boost(3.2 * RYUDOSHEL_MELEE / MAEL_MELEE, 1.5f, 0.5f),   // day: 368 melee, 300 sun, takes half damage
+            new Boost(1.0, 1.5f, 1.0f),                                  // day: as strong as Meliodas assault (190 melee, 300 sun, normal damage taken)
             new Boost(RYUDOSHEL_MELEE / MAEL_MELEE, 0.7f, 1.0f),         // night: exactly Ryudoshel (115 melee)
+            null, null);
+
+    // Elizabeth (angel): always as strong as Mael by day: 190 melee (her def) and a 300 projectile (her 140 "arca" shot x 300/140).
+    private static final Power ELIZABETH = new Power(
+            new Boost(1.0, 300.0f / 140.0f, 1.0f),
+            new Boost(1.0, 300.0f / 140.0f, 1.0f),
             null, null);
 
     // Escanor: 2300 HP, 60 melee, 200 sun. Day: 120 melee, 250 sun, takes 23% damage (~10000 effective HP).
@@ -46,6 +52,8 @@ public final class NntzDayPower {
     public static final Map<String, Power> POWERS = Map.of(
             "mael", MAEL,
             "mael_end", MAEL,
+            "elizabeth_anjo", ELIZABETH,
+            "elizabeth_anjo_end", ELIZABETH,
             "escanor", ESCANOR,
             "escanor_noite", ESCANOR_NOITE);
 

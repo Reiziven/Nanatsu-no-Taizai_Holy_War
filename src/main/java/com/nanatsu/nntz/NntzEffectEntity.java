@@ -44,6 +44,9 @@ public class NntzEffectEntity extends Entity implements NntzGeo {
     /** Radius of a Holy Barrier sphere (0 = an ordinary effect). The barrier owns the entity's lifetime: see {@link NntzHolyBarrier}. */
     private static final EntityDataAccessor<Float> BARRIER_RADIUS = SynchedEntityData.defineId(NntzEffectEntity.class, EntityDataSerializers.FLOAT);
 
+    /** Size multiplier of a Dark / Holy Portal gate (config portal.sizeMultiplier), sent to the clients that draw it. */
+    private static final EntityDataAccessor<Float> PORTAL_SCALE = SynchedEntityData.defineId(NntzEffectEntity.class, EntityDataSerializers.FLOAT);
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final NntzEntityDef def;
 
@@ -65,6 +68,14 @@ public class NntzEffectEntity extends Entity implements NntzGeo {
     /** Radius of the Holy Barrier this entity draws, or 0 when it is a normal effect. */
     public float barrierRadius() {
         return entityData.get(BARRIER_RADIUS);
+    }
+
+    public float portalScale() {
+        return entityData.get(PORTAL_SCALE);
+    }
+
+    public void setPortalScale(float scale) {
+        entityData.set(PORTAL_SCALE, scale);
     }
 
     public void setBarrierRadius(float radius) {
@@ -167,6 +178,7 @@ public class NntzEffectEntity extends Entity implements NntzGeo {
     @Override
     protected void defineSynchedData() {
         entityData.define(BARRIER_RADIUS, 0.0f);
+        entityData.define(PORTAL_SCALE, 1.0f);
     }
 
     @Override

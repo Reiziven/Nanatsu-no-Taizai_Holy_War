@@ -42,6 +42,13 @@ public enum NntzRank {
     private static final double ANGEL_REF_HEALTH = 5000.0D, ANGEL_REF_ATTACK = 112.0D;   // fallback if the definition is missing
     private static final double DEMON_REF_HEALTH = 6000.0D, DEMON_REF_ATTACK = 115.0D;
 
+    /**
+     * Archangels that are SUPREME whatever the stat comparison says. Furriel's archangel (furriel_end) has no melee attack and exactly
+     * Sariel's health, so it can never beat the reference; it still gets the archangel powers (instant erase, anchored, Holy Ark, Circle
+     * of Light...) and keeps its own stats. Its family also comes from the plain Furriel (an angel), so the families cannot be trusted here.
+     */
+    private static final Set<String> FORCED_SUPREME = Set.of("furriel_end");
+
     private static final Set<String> IGNORED_GROUPS = Set.of("misc", "meliodas_ab", "zeldris_ab");
     private static final Set<String> IGNORED_FAMILIES = Set.of(
             "armor_stand", "stone", "portal", "npc", "clone", "dakonblackrose", "dakonblackrose1", "tnt", "inseto");
@@ -135,6 +142,7 @@ public enum NntzRank {
         if (def.kind() != NntzEntityDef.Kind.WALKER) return NONE;
         NntzEntityDef d = base(def);
         if (def.health() < MIN_HEALTH || IGNORED_GROUPS.contains(d.group())) return NONE;
+        if (FORCED_SUPREME.contains(def.name())) return SUPREME;
         Set<String> fam = Set.of(d.families());
         for (String f : fam) if (IGNORED_FAMILIES.contains(f)) return NONE;
 

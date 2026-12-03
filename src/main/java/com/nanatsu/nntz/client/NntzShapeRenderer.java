@@ -233,10 +233,10 @@ public final class NntzShapeRenderer {
         int a = (int) (255 * fade);
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(t * 0.35f));
-        // the sphere itself: a filled, translucent shell of radiance with vertical shafts of light and sparkles (seen from inside and outside)
+        // the sphere itself (the Holy Ark has two layers, the Holy Barrier one): a filled, translucent shell of radiance with vertical shafts of light and sparkles (seen from inside and outside)
         VertexConsumer shell = buf.getBuffer(RenderType.entityTranslucent(HOLY_ARK));
         softSphere(shell, ps.last(), r, (int) (185 * fade), t * 0.006f);
-        softSphere(shell, ps.last(), r * 0.72f, (int) (70 * fade), -t * 0.009f);
+        if (!barrier) softSphere(shell, ps.last(), r * 0.72f, (int) (70 * fade), -t * 0.009f); // second (inner) layer: Holy Ark only, the Holy Barrier has a single layer
         ps.popPose();
 
         VertexConsumer vc = buf.getBuffer(RenderType.eyes(HOLY_RING));

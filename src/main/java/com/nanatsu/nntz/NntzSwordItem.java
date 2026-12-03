@@ -142,39 +142,33 @@ public class NntzSwordItem extends Item implements GeoItem {
         return def.name().equals("alada") || def.name().equals("rhitta");
     }
 
-    /** Swords that share one cooldown: using any power of one puts all of them on cooldown. */
-    private static final String[] LOSTVAYNE_GROUP = {"lostvayne", "lostvayne_assault", "rebellion"};
-    private static final String[] LIGHT_GROUP = {"alada", "rhitta"};
+    // Every ability has its own cooldown (NntzCooldown); only the SAME ability shares one. The Full Counter is global: every sword and
+    // every transformation uses this key. Clones, Dark Sphere, Circle of Light, Nebula and the projectiles are separate abilities.
+    public static final String COUNTER_KEY = "full_counter";
 
-    /** True while any sword of the Full Counter group (Lostvayne, Lostvayne Assault, Rebellion) is on cooldown: a transformation's Full Counter shares it. */
+    /** True while the Full Counter (of any sword or transformation) is on cooldown. */
     public static boolean counterOnCooldown(Player player) {
-        for (String name : LOSTVAYNE_GROUP) {
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(NntzMod.MODID, name));
-            if (item != null && item != net.minecraft.world.item.Items.AIR && player.getCooldowns().isOnCooldown(item)) return true;
-        }
-        return false;
+        return NntzCooldown.active(player, COUNTER_KEY);
     }
 
-    /** Puts the whole Full Counter sword group on cooldown (used by a transformation's Full Counter). */
+    /** Starts the global Full Counter cooldown (used by the swords and by a transformation's Full Counter). */
     public static void startCounterCooldown(Player player, int ticks) {
-        for (String name : LOSTVAYNE_GROUP) {
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(NntzMod.MODID, name));
-            if (item != null && item != net.minecraft.world.item.Items.AIR) player.getCooldowns().addCooldown(item, ticks);
-        }
+        NntzCooldown.start(player, COUNTER_KEY, ticks);
     }
 
-    private String[] cooldownGroup() {
-        if (isLostvayne() || def.name().equals("rebellion")) return LOSTVAYNE_GROUP;
-        if (isLightSword()) return LIGHT_GROUP;
-        return new String[]{def.name()};
+    /** Cooldown key of the shot of this sword: every projectile shares one (swords and transformations), the curta's dark projectile is its own ability. */
+    private String projectileKey() {
+        return def.ability() == NntzSwords.Ability.NEBULA ? "nebula_shot" : "projectile";
     }
 
-    /** Puts this sword, and every sword it shares a cooldown with, on cooldown. */
-    private void startCooldown(Player player, int ticks) {
-        for (String name : cooldownGroup()) {
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(NntzMod.MODID, name));
-            if (item != null && item != net.minecraft.world.item.Items.AIR) player.getCooldowns().addCooldown(item, ticks);
+    /** True when {@code key} is on cooldown; tells the player (server side) so the click is not silently ignored. */
+    private static boolean onCooldown(Player player, String key) {
+        if (!NntzCooldown.active(player, key)) return false;
+        if (!player.level().isClientSide) {
+            player.displayClientMessage(Component.translatable(COUNTER_KEY.equals(key)
+                    ? "message.nntz.ability_cooldown_shared" : "message.nntz.ability_cooldown"), true);
         }
+        return true;
     }
 
     /** True when right-click on this stack opens the Full Counter: Rebellion always, the Lostvayne swords in their second mode. */
@@ -243,32 +237,32 @@ public class NntzSwordItem extends Item implements GeoItem {
         }
         if (usesCounter(stack)) {
             // Full Counter: open the counter window, the hit is reflected in NntzCounter
-            if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+            if (onCooldown(player, COUNTER_KEY)) return InteractionResultHolder.fail(stack);
             if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 NntzCounter.activate(sp);
-                startCooldown(player, NntzCounter.COOLDOWN_TICKS);
+                startCounterCooldown(player, NntzCounter.COOLDOWN_TICKS);
             }
             player.swing(hand);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         if (isRebellion()) {
             // Dark Sphere (second mode): a huge sphere of darkness around the player that hurts enemies inside over time
-            if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+            if (onCooldown(player, "dark_sphere")) return InteractionResultHolder.fail(stack);
             if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 NntzDarkSphere.castByPlayer(sp);
-                startCooldown(player, NntzDarkSphere.COOLDOWN_SECONDS * 20);
+                NntzCooldown.start(player, "dark_sphere", NntzDarkSphere.COOLDOWN_SECONDS * 20);
                 stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
             }
             player.swing(hand);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         if (def.ability() == NntzSwords.Ability.NONE) return InteractionResultHolder.pass(stack);
-        if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
         if (isLightSword() && mode(stack) == 1) {
+            if (onCooldown(player, "light_circle")) return InteractionResultHolder.fail(stack);
             // Circle of Light (sphere): drawn where the player looks, goes off 2.5s later (NntzLightCircle)
             if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 NntzLightCircle.castByPlayer(sp, aimPoint(player));
-                startCooldown(player, NntzLightCircle.COOLDOWN_SECONDS * 20);
+                NntzCooldown.start(player, "light_circle", NntzLightCircle.COOLDOWN_SECONDS * 20);
                 stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
             }
             player.swing(hand);
@@ -276,15 +270,18 @@ public class NntzSwordItem extends Item implements GeoItem {
         }
         if (isNebula(stack)) {
             // Omnius Nebula: start charging, the work happens in onUseTick / releaseUsing
+            if (onCooldown(player, "nebula")) return InteractionResultHolder.fail(stack);
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(stack);
         }
         if (def.shot() == null) return InteractionResultHolder.pass(stack);
+        String key = def.ability() == NntzSwords.Ability.CLONES ? "clones" : projectileKey(); // every Clones sword shares one cooldown
+        if (onCooldown(player, key)) return InteractionResultHolder.fail(stack);
         if (!level.isClientSide) {
             boolean cast = def.ability() == NntzSwords.Ability.CLONES ? summonClones(level, player) : shoot(level, player);
             if (!cast) return InteractionResultHolder.fail(stack);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0f, 1.0f);
-            if (def.cooldownSec() > 0) startCooldown(player, Mth.ceil(def.cooldownSec() * 20.0f));
+            if (def.cooldownSec() > 0) NntzCooldown.start(player, key, Mth.ceil(def.cooldownSec() * 20.0f));
         }
         player.swing(hand);
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -302,7 +299,7 @@ public class NntzSwordItem extends Item implements GeoItem {
         int charge = USE_DURATION - timeLeft;
         if (charge < NntzNebula.MIN_CHARGE_TICKS) return; // tapped: cancelled, no cost
         int thrown = NntzNebula.release(server, player, charge);
-        player.getCooldowns().addCooldown(this, thrown > 0 ? NntzNebula.COOLDOWN_TICKS : NntzNebula.EMPTY_COOLDOWN_TICKS);
+        NntzCooldown.start(player, "nebula", thrown > 0 ? NntzNebula.COOLDOWN_TICKS : NntzNebula.EMPTY_COOLDOWN_TICKS);
         if (thrown > 0) stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(user.getUsedItemHand()));
     }
 

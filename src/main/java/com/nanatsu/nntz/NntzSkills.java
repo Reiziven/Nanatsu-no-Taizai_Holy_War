@@ -113,7 +113,7 @@ public final class NntzSkills {
         MOB_CASTERS.put(Type.BLACK_HOLE, Set.of("demonio_primordial", "merascylla"));
         MOB_CASTERS.put(Type.SWORD_RAIN, Set.of("rei"));
         MOB_CASTERS.put(Type.HELLBLAZE_WAVE, Set.of("meliodas_assault", "meliodas_assault2"));
-        MOB_CASTERS.put(Type.JUDGMENT_PILLAR, Set.of("sariel", "mael", "elizabeth_anjo", "divindade"));
+        MOB_CASTERS.put(Type.JUDGMENT_PILLAR, Set.of("sariel", "mael", "elizabeth_anjo", "divindade", "ryudoshel", "tarmiel", "furriel_end"));
     }
 
     /** True when a player in {@code form} has {@code type}: demon clan = Black Hole, hybrids = Sword Rain, goddess clan = Judgment Pillar; always GREATER rank or above. */
@@ -238,7 +238,7 @@ public final class NntzSkills {
         String base = baseName(mob.def().name());
         LivingEntity target = null;
         for (Type type : Type.values()) {
-            if (!MOB_CASTERS.get(type).contains(base)) continue;
+            if (!MOB_CASTERS.get(type).contains(base) && !MOB_CASTERS.get(type).contains(mob.def().name())) continue;
             if (target == null) {
                 target = mob.getTarget();
                 if (target == null || !target.isAlive()) return;
@@ -386,7 +386,7 @@ public final class NntzSkills {
 
     private static void finish(Active s) {
         if (s.visual != null) s.visual.discard();
-        if (s.held && s.caster instanceof ServerPlayer sp) NntzFormAbilities.applyCooldown(sp, s.type.cooldownSeconds * 20); // the cooldown starts when it ends
+        if (s.held && s.caster instanceof ServerPlayer sp) NntzFormAbilities.applyCooldown(sp, NntzFormAbilities.Ability.HELLBLAZE_WAVE, s.type.cooldownSeconds * 20); // the cooldown starts when it ends
     }
 
     // ---------------------------------------------------------------- loop

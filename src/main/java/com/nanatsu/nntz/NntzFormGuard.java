@@ -7,6 +7,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -33,6 +35,20 @@ public final class NntzFormGuard {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onIncomingDamage(LivingHurtEvent event) {
+        if (event.getEntity() instanceof Player p && protectedForm(p) && !(event.getSource().getEntity() instanceof NntzEntity)) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** GREATER and above forms can be hit but never pushed: no knockback from any source. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onKnockBack(LivingKnockBackEvent event) {
+        if (NntzDivine.noKnockback(event.getEntity())) event.setCanceled(true);
+    }
+
+    /** Protected forms ignore hits from non-nntz sources entirely (this also stops the knockback, which vanilla applies after the hurt event). */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onIncomingAttack(LivingAttackEvent event) {
         if (event.getEntity() instanceof Player p && protectedForm(p) && !(event.getSource().getEntity() instanceof NntzEntity)) {
             event.setCanceled(true);
         }

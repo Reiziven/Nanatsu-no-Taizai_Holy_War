@@ -70,6 +70,11 @@ public final class NntzDivine {
         };
     }
 
+    /** GREATER rank and above (mobs and players in such a form) take no knockback at all, from any source. */
+    public static boolean noKnockback(Entity e) {
+        return e != null && !e.level().isClientSide && enabled() && rankOf(e).atLeast(NntzRank.GREATER);
+    }
+
     /** An nntz mob, or a player in a transformation: the "nntz side" of a fight. */
     public static boolean isNntzSide(Entity e) {
         if (e instanceof NntzEntity) return true;
@@ -167,7 +172,7 @@ public final class NntzDivine {
 
     /** A mid-tier being (config {@code biblical.erase.midEntities}): erases with a plain discard after a number of hits. */
     private static boolean isMid(NntzEntity a) {
-        return a.def() != null && NntzConfig.isMidEntity(a.def().name());
+        return a.def() != null && a.rank() != NntzRank.SUPREME && NntzConfig.isMidEntity(a.def().name());
     }
 
     /** A transformed player hit (or tried to hit) {@code target}: same counting as {@link #onHit}, with the player's own setting. */

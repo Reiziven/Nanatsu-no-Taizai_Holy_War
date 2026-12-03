@@ -43,7 +43,7 @@ public final class NntzLightCircle {
     /** Archangels (family "arcanjo") and the supreme deity (divindade is one) can cast it. */
     public static boolean canCast(NntzEntityDef def) {
         String n = def.name();
-        if (n.startsWith("anjo") || n.startsWith("furriel")) return false; // plain angels and furriel do not have it
+        if (n.startsWith("anjo")) return false; // plain angels do not have it (Furriel's archangel, furriel_end, does: it has the family)
         return def.kind() == NntzEntityDef.Kind.WALKER && def.hasFamily("arcanjo");
     }
 

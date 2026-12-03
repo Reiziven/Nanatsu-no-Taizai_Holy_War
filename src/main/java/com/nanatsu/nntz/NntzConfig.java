@@ -28,6 +28,7 @@ public final class NntzConfig {
     public static final ForgeConfigSpec.DoubleValue TELEPORT_MIN_HEALTH;
     public static final ForgeConfigSpec.IntValue TELEPORT_COOLDOWN;
     // ---- holy barrier (see NntzHolyBarrier)
+    public static final ForgeConfigSpec.DoubleValue PORTAL_SIZE;
     public static final ForgeConfigSpec.DoubleValue BARRIER_RADIUS;
     public static final ForgeConfigSpec.IntValue BARRIER_DURATION;
     public static final ForgeConfigSpec.IntValue BARRIER_COOLDOWN;
@@ -111,6 +112,10 @@ public final class NntzConfig {
                 .defineInRange("minHealth", 2000.0D, 0.0D, 1000000.0D);
         TELEPORT_COOLDOWN = b.comment("Minimum ticks between two teleports of the same mob (20 ticks = 1 second).")
                 .defineInRange("cooldownTicks", 40, 5, 6000);
+        b.pop();
+        b.comment("Dark Portal / Holy Portal (Alt + scroll to pick them, Alt + left click to open). Applies to portals opened after the change.").push("portal");
+        PORTAL_SIZE = b.comment("Size of the portal: 1.0 = default (about 3.4 blocks wide, 4.2 tall). 2.0 = twice as big, 0.5 = half.")
+                .defineInRange("sizeMultiplier", 1.0D, 0.5D, 8.0D);
         b.pop();
         b.comment("Holy Barrier: a giant sphere of holy light raised by the archangel / supreme deity forms (Alt + scroll to pick it, Alt + left click to raise or lower it).",
                 "Hostile mobs cannot spawn inside it and the ones that get in are teleported just outside. nntz beings of rank GREATER and above",
@@ -351,6 +356,12 @@ public final class NntzConfig {
         } catch (IllegalStateException notLoadedYet) {
             return fallback;
         }
+    }
+
+    // ------------------------------------------------------------------ portal accessors
+
+    public static double portalSize() {
+        return safe(PORTAL_SIZE::get, 1.0D);
     }
 
     // ------------------------------------------------------------------ holy barrier accessors

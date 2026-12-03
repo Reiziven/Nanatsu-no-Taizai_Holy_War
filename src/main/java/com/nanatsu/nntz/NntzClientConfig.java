@@ -17,6 +17,8 @@ public final class NntzClientConfig {
     public static final ForgeConfigSpec.BooleanValue AURA_FORMS;
     public static final ForgeConfigSpec.IntValue AURA_DISTANCE;
     public static final ForgeConfigSpec.BooleanValue FORM_EYES;
+    public static final ForgeConfigSpec.BooleanValue BARRIER_SEE_INSIDE;
+    public static final ForgeConfigSpec.BooleanValue BARRIER_SEE_OUTSIDE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -34,6 +36,12 @@ public final class NntzClientConfig {
                         "bigger than your skin's own eyes: set to false to keep only your own eyes. Applies to every player you see.",
                         "(Eyes and marks are never drawn on your own player in first person, whatever this says.)")
                 .define("eyes", true);
+        b.pop();
+        b.comment("Holy Barrier look (only changes what you see; the barrier works the same either way).").push("holyBarrier");
+        BARRIER_SEE_INSIDE = b.comment("Draw the barrier while the camera is inside the sphere (true = you see the wall of light from inside).")
+                .define("seeFromInside", false);
+        BARRIER_SEE_OUTSIDE = b.comment("Draw the barrier while the camera is outside the sphere.")
+                .define("seeFromOutside", true);
         b.pop();
         SPEC = b.build();
     }

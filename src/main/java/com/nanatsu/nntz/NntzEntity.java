@@ -433,7 +433,8 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
     public void setTarget(LivingEntity target) {
         if (summoner != null && target != null
                 && (target instanceof Player || target.getUUID().equals(summoner)
-                || (target instanceof NntzEntity o && summoner.equals(o.summoner)))) {
+                || (target instanceof NntzEntity o && summoner.equals(o.summoner)))
+                || (summoner != null && target != null && !NntzAllies.mayServantTarget(this, target))) {
             return;
         }
         super.setTarget(target);
@@ -449,7 +450,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
 
         @Override
         public boolean canUse() {
-            if (summoner == null || getTarget() != null || def.speed() <= 0) return false;
+            if (summoner == null || getTarget() != null || def.speed() <= 0 || NntzServants.holdsPosition(NntzEntity.this)) return false;
             owner = level().getPlayerByUUID(summoner);
             return owner != null && owner.isAlive() && distanceToSqr(owner) > 5.0 * 5.0;
         }
@@ -457,7 +458,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
         @Override
         public boolean canContinueToUse() {
             return summoner != null && getTarget() == null && owner != null && owner.isAlive()
-                    && distanceToSqr(owner) > 2.5 * 2.5;
+                    && !NntzServants.holdsPosition(NntzEntity.this) && distanceToSqr(owner) > 2.5 * 2.5;
         }
 
         @Override
@@ -499,6 +500,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
             stamp = defend ? owner.getLastHurtByMobTimestamp() : owner.getLastHurtMobTimestamp();
             if (t == null || stamp == seen || !t.isAlive() || t == NntzEntity.this) return false;
             if (t instanceof Player || (t instanceof NntzEntity o && summoner.equals(o.summoner))) return false;
+            if (!NntzAllies.mayServantTarget(NntzEntity.this, t)) return false;
             wanted = t;
             return true;
         }
@@ -509,6 +511,11 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
             NntzEntity.this.setTarget(wanted);
             super.start();
         }
+    }
+
+    /** The player this being answers to (summoned clone, bonded servant or guardian angel), or null. */
+    public UUID summonerId() {
+        return summoner;
     }
 
     public boolean isSummonedBy(Entity entity) {
@@ -720,6 +727,12 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
     public void removeInternally() {
         internalRemoval = true;
         discard();
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (def != null && NntzDivine.noKnockback(this)) return; // GREATER and above: hit but never pushed
+        super.knockback(strength, x, z);
     }
 
     @Override

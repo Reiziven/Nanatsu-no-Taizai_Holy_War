@@ -123,7 +123,7 @@ public class NntzMod {
                 MOBS.add(new Registered<>(def, holder));
                 // Nether / End variants only exist because Bedrock needs one entity per dimension; Java doesn't, so no egg.
                 // (The entities are still registered, /summon nntz:<name>_nether works.)
-                if (!def.group().equals("nether") && !def.group().equals("end")) {
+                if ((!def.group().equals("nether") && !def.group().equals("end")) || def.name().equals("furriel_end")) { // furriel_end (Furriel Archangel) is the exception
                     RegistryObject<Item> egg = ITEMS.register(def.name() + "_spawn_egg",
                             () -> new ForgeSpawnEggItem(holder, def.eggPrimary(), def.eggSecondary(), new Item.Properties()));
                     EGGS.add(egg::get);
@@ -174,6 +174,7 @@ public class NntzMod {
         NntzHealthCap.lift(); // vanilla clamps max_health to 1024; must happen before attributes are built
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, NntzConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, NntzClientConfig.SPEC); // nntz-client.toml (aura options)
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, NntzBondConfig.SPEC, "nntz-bonds.toml"); // servants + guardian angel
         ENTITIES.register(modBus);
         BLOCKS.register(modBus);
         RECIPE_TYPES.register(modBus);

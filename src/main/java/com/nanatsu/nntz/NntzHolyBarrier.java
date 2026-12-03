@@ -156,7 +156,7 @@ public final class NntzHolyBarrier {
         if (owner.isRemoved() || !owner.isAlive()) return;
         if (messageKey != null) owner.displayClientMessage(Component.translatable(messageKey), true);
         int cooldown = NntzConfig.barrierCooldownSeconds() * 20;
-        if (cooldown > 0) NntzFormAbilities.applyCooldown(owner, cooldown); // the cooldown starts when the barrier ends
+        if (cooldown > 0) NntzFormAbilities.applyCooldown(owner, NntzFormAbilities.Ability.HOLY_BARRIER, cooldown); // the cooldown starts when the barrier ends
     }
 
     /** Drops every barrier without a cooldown (server stopping, so nothing is left in the static map of the next world). */

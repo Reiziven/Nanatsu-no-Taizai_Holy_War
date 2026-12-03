@@ -116,7 +116,7 @@ public final class NntzWindControl {
         if (!active(player)) return;
         player.getPersistentData().putLong(START_KEY, 0L);
         GRIPS.remove(player.getUUID()); // everything is let go with the momentum it has
-        NntzFormAbilities.applyCooldown(player, COOLDOWN_SECONDS * 20);
+        NntzFormAbilities.applyCooldown(player, NntzFormAbilities.Ability.WIND_MANIPULATION, COOLDOWN_SECONDS * 20);
     }
 
     private static boolean movable(ServerPlayer caster, LivingEntity e) {
