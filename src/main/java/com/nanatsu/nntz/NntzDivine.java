@@ -70,6 +70,11 @@ public final class NntzDivine {
         };
     }
 
+    /** GREATER rank and above (mobs and players in such a form) take no knockback at all, from any source. */
+    public static boolean noKnockback(Entity e) {
+        return e != null && !e.level().isClientSide && enabled() && rankOf(e).atLeast(NntzRank.GREATER);
+    }
+
     /** An nntz mob, or a player in a transformation: the "nntz side" of a fight. */
     public static boolean isNntzSide(Entity e) {
         if (e instanceof NntzEntity) return true;

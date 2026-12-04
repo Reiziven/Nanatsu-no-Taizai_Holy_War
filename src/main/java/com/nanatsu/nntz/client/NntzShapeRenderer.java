@@ -35,12 +35,17 @@ public final class NntzShapeRenderer {
     }
 
     public static void draw(String name, int tickCount, float partialTick, PoseStack ps, MultiBufferSource buf, int seed) {
+        draw(name, tickCount, partialTick, ps, buf, seed, 0.0f);
+    }
+
+    /** {@code barrierRadius} > 0 draws the Holy Ark sphere as a Holy Barrier of that radius (stays up, no fade-out). */
+    public static void draw(String name, int tickCount, float partialTick, PoseStack ps, MultiBufferSource buf, int seed, float barrierRadius) {
         float t = tickCount + partialTick;
         switch (name) {
             case "black_hole" -> blackHole(t, ps, buf);
             case "sword_rain" -> swordRain(t, ps, buf, seed);
             case "judgment_pillar" -> pillar(t, ps, buf);
-            case "holy_ark" -> holyArk(t, ps, buf);
+            case "holy_ark" -> holyArk(t, ps, buf, barrierRadius);
             case "hellblaze_wave" -> hellblaze(t, ps, buf, seed);
             default -> { }
         }
@@ -219,18 +224,19 @@ public final class NntzShapeRenderer {
      * slowly turning halo bands around it like an armillary sphere, and a rotating sigil on the ground. Bright by design: flat
      * lighting for the shell, additive light for the bands and sigil.
      */
-    private static void holyArk(float t, PoseStack ps, MultiBufferSource buf) {
+    private static void holyArk(float t, PoseStack ps, MultiBufferSource buf, float barrierRadius) {
         float grow = smooth(t / 20.0f);
-        float fade = clamp01((NntzHolyArk.DURATION_TICKS - t) / 15.0f);
-        float r = (float) NntzHolyArk.RADIUS * grow;
+        boolean barrier = barrierRadius > 0.0f;
+        float fade = barrier ? 1.0f : clamp01((NntzHolyArk.DURATION_TICKS - t) / 15.0f);
+        float r = (barrier ? barrierRadius : (float) NntzHolyArk.RADIUS) * grow;
         if (r < 0.05f || fade <= 0.0f) return;
         int a = (int) (255 * fade);
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(t * 0.35f));
-        // the sphere itself: a filled, translucent shell of radiance with vertical shafts of light and sparkles (seen from inside and outside)
+        // the sphere itself (the Holy Ark has two layers, the Holy Barrier one): a filled, translucent shell of radiance with vertical shafts of light and sparkles (seen from inside and outside)
         VertexConsumer shell = buf.getBuffer(RenderType.entityTranslucent(HOLY_ARK));
         softSphere(shell, ps.last(), r, (int) (185 * fade), t * 0.006f);
-        softSphere(shell, ps.last(), r * 0.72f, (int) (70 * fade), -t * 0.009f);
+        if (!barrier) softSphere(shell, ps.last(), r * 0.72f, (int) (70 * fade), -t * 0.009f); // second (inner) layer: Holy Ark only, the Holy Barrier has a single layer
         ps.popPose();
 
         VertexConsumer vc = buf.getBuffer(RenderType.eyes(HOLY_RING));

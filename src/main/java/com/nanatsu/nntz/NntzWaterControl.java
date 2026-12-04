@@ -91,7 +91,7 @@ public final class NntzWaterControl {
         if (!active(player)) return;
         player.getPersistentData().putLong(START_KEY, 0L);
         GRIPS.remove(player.getUUID());
-        NntzFormAbilities.applyCooldown(player, COOLDOWN_SECONDS * 20);
+        NntzFormAbilities.applyCooldown(player, NntzFormAbilities.Ability.WATER_MANIPULATION, COOLDOWN_SECONDS * 20);
     }
 
     private static boolean movable(ServerPlayer caster, LivingEntity e) {

@@ -1,4 +1,7 @@
 {
+ "ability.nntz.dark_portal": "Habilidade: Portal Sombrio",
+ "ability.nntz.holy_portal": "Habilidade: Portal Sagrado",
+ "message.nntz.portal_unavailable": "A outra dimensão não está disponível",
  "entity.nntz.ambar": "Ambar",
  "item.nntz.ambar_spawn_egg": "Ovo gerador de Ambar",
  "entity.nntz.clone": "Clone",
@@ -151,7 +154,8 @@
  "entity.nntz.anjo_end": "Anjo End",
  "entity.nntz.divindade_end": "Divindade End",
  "entity.nntz.elizabeth_anjo_end": "Elizabeth Anjo End",
- "entity.nntz.furriel_end": "Furriel End",
+ "entity.nntz.furriel_end": "Furriel Arcanjo",
+ "item.nntz.furriel_end_spawn_egg": "Ovo gerador de Furriel Arcanjo",
  "entity.nntz.mael_end": "Mael End",
  "entity.nntz.merascylla_end": "Merascylla End",
  "entity.nntz.ryudoshel_end": "Ryudoshel End",
@@ -375,8 +379,8 @@
  "item.nntz.transform_rzeldris3": "Clã dos demônios rei demônio no corpo do zeldris forma 3",
  "item.nntz.transform_olho_deusa1": "olho_deusa1",
  "item.nntz.transform_olho_deusa": "olho_deusa",
- "item.nntz.transform_arcanjo": "arcanjo",
- "item.nntz.transform_lanca_divina": "lanca_divina",
+ "item.nntz.transform_arcanjo": "anjo",
+ "item.nntz.transform_lanca_divina": "arcanjo",
  "item.nntz.transform_sol": "sol",
  "item.nntz.transform_flash": "flash",
  "item.nntz.transform_oceano": "oceano",
@@ -473,5 +477,11 @@
  "item.nntz.mael": "Fragmento Da Divindade Suprema Graça Do Sol",
  "item.nntz.sariel": "Fragmento Da Divindade Suprema Graça Do Tornado",
  "item.nntz.tarmiel": "Fragmento Da Divindade Suprema Graça Do Oceano",
- "item.nntz.ryudoshel": "Fragmento Da Divindade Suprema Graça Flash"
+ "item.nntz.ryudoshel": "Fragmento Da Divindade Suprema Graça Flash",
+ "ability.nntz.holy_barrier": "Habilidade: Barreira Sagrada",
+ "message.nntz.holy_barrier_up": "Barreira Sagrada erguida",
+ "ability.nntz.eternal_light": "Habilidade: Luz Eterna",
+ "message.nntz.eternal_light_on": "Luz Eterna ativada",
+ "message.nntz.eternal_light_off": "Luz Eterna desativada",
+ "message.nntz.holy_barrier_down": "Barreira Sagrada recolhida"
 }

@@ -114,6 +114,29 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
     private UUID summoner;
     private int lifespan = -1;
 
+    // ---- optional: this being is somebody's guardian angel (see NntzGuardianAngel). It is a summoner-style ally that does NOT trail
+    // its owner around like a pet: it only follows while the player has asked it to stay (guardianFollow).
+    private boolean guardianAngel;
+    private boolean guardianFollow;
+
+    public boolean isGuardianAngel() {
+        return guardianAngel;
+    }
+
+    /** Marks this being as a guardian angel; {@code follow} = it stays at the owner's side (summoned by the player). */
+    public void setGuardianAngel(boolean follow) {
+        this.guardianAngel = true;
+        this.guardianFollow = follow;
+    }
+
+    public void setGuardianFollow(boolean follow) {
+        this.guardianFollow = follow;
+    }
+
+    public UUID summonerUuid() {
+        return summoner;
+    }
+
     // ---- optional flight (only for entities listed in NntzFlyers)
     private final boolean canFly;
     private boolean flying;
@@ -444,6 +467,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
         @Override
         public boolean canUse() {
             if (summoner == null || getTarget() != null || def.speed() <= 0) return false;
+            if (guardianAngel && !guardianFollow) return false; // a guardian does not trail you around
             owner = level().getPlayerByUUID(summoner);
             return owner != null && owner.isAlive() && distanceToSqr(owner) > 5.0 * 5.0;
         }
@@ -451,7 +475,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
         @Override
         public boolean canContinueToUse() {
             return summoner != null && getTarget() == null && owner != null && owner.isAlive()
-                    && distanceToSqr(owner) > 2.5 * 2.5;
+                    && !(guardianAngel && !guardianFollow) && distanceToSqr(owner) > 2.5 * 2.5;
         }
 
         @Override
@@ -551,6 +575,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (summoner != null) tag.putUUID("NntzSummoner", summoner);
+        if (guardianAngel) tag.putBoolean("NntzGuardianAngel", true);
         if (lifespan > 0) tag.putInt("NntzLifespan", lifespan);
         if (hurtScaleInherited) tag.putFloat("NntzHurtScale", hurtScale);
     }
@@ -575,6 +600,7 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
             applySummonerFactions();
         }
         if (tag.contains("NntzLifespan")) lifespan = tag.getInt("NntzLifespan");
+        if (tag.getBoolean("NntzGuardianAngel")) guardianAngel = true; // an angel loaded from disk is an orphan: NntzGuardianAngel.validate sends her home
         if (tag.contains("NntzHurtScale")) {
             hurtScale = tag.getFloat("NntzHurtScale");
             hurtScaleInherited = true;
@@ -714,6 +740,12 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
     public void removeInternally() {
         internalRemoval = true;
         discard();
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (def != null && NntzDivine.noKnockback(this)) return; // GREATER and above: hit but never pushed
+        super.knockback(strength, x, z);
     }
 
     @Override
@@ -1129,6 +1161,8 @@ public class NntzEntity extends PathfinderMob implements NntzGeo {
             removeInternally();
             return;
         }
+        if (guardianAngel && tickCount > 5 && tickCount % 20 == 0) NntzGuardianAngel.validate(this);
+        if (isRemoved()) return;
         if (NntzDivine.isAnchored(this)) NntzGuardian.track(this);
         if (tickCount % 2 == 0) NntzDivine.onTarget(this, getTarget());
         if (tickCount % 10 == 0) NntzThreat.scan(this);

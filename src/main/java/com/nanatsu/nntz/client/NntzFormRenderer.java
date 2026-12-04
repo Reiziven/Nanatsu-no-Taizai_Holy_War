@@ -2,6 +2,7 @@ package com.nanatsu.nntz.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.nanatsu.nntz.NntzClientConfig;
 import com.nanatsu.nntz.NntzEntity;
 import com.nanatsu.nntz.NntzFormDefs;
 import com.nanatsu.nntz.NntzForms;
@@ -88,6 +89,41 @@ public final class NntzFormRenderer {
      * the boss leggings have no model), which are drawn last so they sit on top. Empty = nothing.
      */
     private static NntzFormDefs.Layer[] layersOf(Player player) {
+        NntzFormDefs.Layer[] all = allLayersOf(player);
+        if (all.length == 0) return all;
+        boolean noEyes = !NntzClientConfig.FORM_EYES.get();
+        boolean noMarks = false;
+        if (isOwnFirstPerson(player)) { // your own eyes / marks would sit right in front of the camera
+            noEyes = true;
+            noMarks = true;
+        }
+        if (!noEyes && !noMarks) return all;
+        java.util.List<NntzFormDefs.Layer> kept = new java.util.ArrayList<>(all.length);
+        for (NntzFormDefs.Layer layer : all) {
+            if (noEyes && isEye(layer)) continue;
+            if (noMarks && isMark(layer)) continue;
+            kept.add(layer);
+        }
+        return kept.size() == all.length ? all : kept.toArray(new NntzFormDefs.Layer[0]);
+    }
+
+    /** True for the local player while the camera is first person (and no screen, such as the inventory preview, is open). */
+    private static boolean isOwnFirstPerson(Player player) {
+        Minecraft mc = Minecraft.getInstance();
+        return player == mc.player && player == mc.getCameraEntity() && mc.screen == null && mc.options.getCameraType().isFirstPerson();
+    }
+
+    /** The eye models of the transformations (olho, olho_escanor, rzeldris2_olho, rzeldris3_olho). */
+    private static boolean isEye(NntzFormDefs.Layer layer) {
+        return layer.geo().contains("olho");
+    }
+
+    /** The mark / crest models (brasao_*, marca_*). */
+    private static boolean isMark(NntzFormDefs.Layer layer) {
+        return layer.geo().startsWith("brasao") || layer.geo().startsWith("marca");
+    }
+
+    private static NntzFormDefs.Layer[] allLayersOf(Player player) {
         NntzFormDefs.Form form = NntzForms.current(player);
         NntzFormDefs.Layer[] formLayers = form != null ? form.layers() : NO_LAYERS;
         net.minecraft.world.item.Item chest = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem();

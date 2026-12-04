@@ -16,6 +16,9 @@ public final class NntzClientConfig {
     public static final ModConfigSpec.BooleanValue AURA_HALO;
     public static final ModConfigSpec.BooleanValue AURA_FORMS;
     public static final ModConfigSpec.IntValue AURA_DISTANCE;
+    public static final ModConfigSpec.BooleanValue FORM_EYES;
+    public static final ModConfigSpec.BooleanValue BARRIER_SEE_INSIDE;
+    public static final ModConfigSpec.BooleanValue BARRIER_SEE_OUTSIDE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -27,6 +30,18 @@ public final class NntzClientConfig {
         AURA_HALO = b.comment("Slowly rotating ring of sparkles above the head of angels.").define("halo", true);
         AURA_DISTANCE = b.comment("Only draw the aura of beings closer than this many blocks (the game never draws particles beyond 32).")
                 .defineInRange("distance", 32, 8, 32);
+        b.pop();
+        b.comment("Look of the transformation models drawn on players.").push("transformations");
+        FORM_EYES = b.comment("Draw the eye models of transformations (demon / angel / fairy eyes...). They are not perfect and can be",
+                        "bigger than your skin's own eyes: set to false to keep only your own eyes. Applies to every player you see.",
+                        "(Eyes and marks are never drawn on your own player in first person, whatever this says.)")
+                .define("eyes", true);
+        b.pop();
+        b.comment("Holy Barrier look (only changes what you see; the barrier works the same either way).").push("holyBarrier");
+        BARRIER_SEE_INSIDE = b.comment("Draw the barrier while the camera is inside the sphere (true = you see the wall of light from inside).")
+                .define("seeFromInside", false);
+        BARRIER_SEE_OUTSIDE = b.comment("Draw the barrier while the camera is outside the sphere.")
+                .define("seeFromOutside", true);
         b.pop();
         SPEC = b.build();
     }

@@ -9,6 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -36,6 +37,12 @@ public final class NntzFormGuard {
         if (event.getEntity() instanceof Player p && protectedForm(p) && !(event.getSource().getEntity() instanceof NntzEntity)) {
             event.setCanceled(true);
         }
+    }
+
+    /** GREATER and above forms can be hit but never pushed: no knockback from any source. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onKnockBack(LivingKnockBackEvent event) {
+        if (NntzDivine.noKnockback(event.getEntity())) event.setCanceled(true);
     }
 
     /** Every player takes less damage (transformed players are also protected above). Part of the biblical master switch. */

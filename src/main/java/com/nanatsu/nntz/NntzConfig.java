@@ -27,6 +27,18 @@ public final class NntzConfig {
     public static final ModConfigSpec.BooleanValue TELEPORT_ENABLED;
     public static final ModConfigSpec.DoubleValue TELEPORT_MIN_HEALTH;
     public static final ModConfigSpec.IntValue TELEPORT_COOLDOWN;
+    // ---- holy barrier (see NntzHolyBarrier)
+    public static final ModConfigSpec.DoubleValue PORTAL_SIZE;
+    public static final ModConfigSpec.DoubleValue BARRIER_RADIUS;
+    public static final ModConfigSpec.IntValue BARRIER_DURATION;
+    public static final ModConfigSpec.IntValue BARRIER_COOLDOWN;
+    public static final ModConfigSpec.BooleanValue BARRIER_FOLLOW;
+    public static final ModConfigSpec.BooleanValue BARRIER_BLOCK_SPAWNS;
+    public static final ModConfigSpec.BooleanValue BARRIER_TELEPORT;
+    public static final ModConfigSpec.DoubleValue BARRIER_PUSH_DISTANCE;
+    public static final ModConfigSpec.IntValue BARRIER_CHECK_TICKS;
+    public static final ModConfigSpec.ConfigValue<String> BARRIER_FORMS;
+    public static final ModConfigSpec.ConfigValue<String> BARRIER_EXEMPT;
     // ---- biblical ranks (see NntzRank / NntzDivine)
     /** Who can hurt a GREATER being. */
     public enum HurtPolicy { NOBODY, SUPREME_ONLY, GREATER_AND_ABOVE, ANY_NNTZ }
@@ -100,6 +112,36 @@ public final class NntzConfig {
                 .defineInRange("minHealth", 2000.0D, 0.0D, 1000000.0D);
         TELEPORT_COOLDOWN = b.comment("Minimum ticks between two teleports of the same mob (20 ticks = 1 second).")
                 .defineInRange("cooldownTicks", 40, 5, 6000);
+        b.pop();
+        b.comment("Dark Portal / Holy Portal (Alt + scroll to pick them, Alt + left click to open). Applies to portals opened after the change.").push("portal");
+        PORTAL_SIZE = b.comment("Size of the portal: 1.0 = default (about 3.4 blocks wide, 4.2 tall). 2.0 = twice as big, 0.5 = half.")
+                .defineInRange("sizeMultiplier", 1.0D, 0.5D, 8.0D);
+        b.pop();
+        b.comment("Holy Barrier: a giant sphere of holy light raised by the archangel / supreme deity forms (Alt + scroll to pick it, Alt + left click to raise or lower it).",
+                "Hostile mobs cannot spawn inside it and the ones that get in are teleported just outside. nntz beings of rank GREATER and above",
+                "are never blocked nor teleported. Changes apply to barriers that are already up.").push("holyBarrier");
+        BARRIER_RADIUS = b.comment("Radius of the sphere, in blocks. Big values scan a lot of space: 128+ costs noticeable server time.")
+                .defineInRange("radius", 32.0D, 4.0D, 256.0D);
+        BARRIER_DURATION = b.comment("How long the barrier stays up, in seconds. 0 = until the caster lowers it, dies, logs out, changes dimension or leaves the form.")
+                .defineInRange("durationSeconds", 300, 0, 86400);
+        BARRIER_COOLDOWN = b.comment("Seconds before the ability can be used again. The cooldown starts when the barrier ends (shared with the swords' abilities).")
+                .defineInRange("cooldownSeconds", 30, 0, 86400);
+        BARRIER_FOLLOW = b.comment("true = the sphere moves with the caster. false = it stays where it was raised.")
+                .define("followCaster", false);
+        BARRIER_BLOCK_SPAWNS = b.comment("Hostile mobs cannot spawn inside the sphere (natural spawns, spawners, structures, raids, reinforcements...).",
+                "Spawn eggs, commands and dispensers still work.").define("blockSpawns", true);
+        BARRIER_TELEPORT = b.comment("Hostile mobs that are inside the sphere are teleported to just outside of it.")
+                .define("teleportHostiles", true);
+        BARRIER_PUSH_DISTANCE = b.comment("How far beyond the edge of the sphere (blocks) a teleported mob is put.")
+                .defineInRange("teleportDistanceOutside", 6.0D, 1.0D, 64.0D);
+        BARRIER_CHECK_TICKS = b.comment("How often (ticks) the sphere looks for hostile mobs inside it. 10 = twice per second.")
+                .defineInRange("checkIntervalTicks", 10, 1, 200);
+        BARRIER_FORMS = b.comment("Transformation ids that have the Holy Barrier, comma separated (ids as in [biblical.forms.ranks]).",
+                "Default: the Ocean, Tornado, Sun and Flash archangel forms and the supreme deity (divindade).")
+                .define("forms", "oceano,tornado,sol,flash,divindade");
+        BARRIER_EXEMPT = b.comment("Extra entity type ids the barrier never blocks nor teleports, comma separated (e.g. \"minecraft:ender_dragon,minecraft:wither\").",
+                "nntz beings of rank GREATER and above are always exempt, whatever is written here.")
+                .define("exemptEntities", "");
         b.pop();
         b.comment("\"Biblically accurate\" beings: low demons / angels shrug off weak hits, greater ones are invulnerable, the supreme ones",
                 "(archangels, commandments...) can neither die nor be removed from the world except at the hands of each other.",
@@ -314,6 +356,54 @@ public final class NntzConfig {
         } catch (IllegalStateException notLoadedYet) {
             return fallback;
         }
+    }
+
+    // ------------------------------------------------------------------ portal accessors
+
+    public static double portalSize() {
+        return safe(PORTAL_SIZE::get, 1.0D);
+    }
+
+    // ------------------------------------------------------------------ holy barrier accessors
+
+    public static double barrierRadius() {
+        return safe(BARRIER_RADIUS::get, 32.0D);
+    }
+
+    public static int barrierDurationSeconds() {
+        return safe(BARRIER_DURATION::get, 300);
+    }
+
+    public static int barrierCooldownSeconds() {
+        return safe(BARRIER_COOLDOWN::get, 30);
+    }
+
+    public static boolean barrierFollowsCaster() {
+        return safe(BARRIER_FOLLOW::get, false);
+    }
+
+    public static boolean barrierBlockSpawns() {
+        return safe(BARRIER_BLOCK_SPAWNS::get, true);
+    }
+
+    public static boolean barrierTeleportHostiles() {
+        return safe(BARRIER_TELEPORT::get, true);
+    }
+
+    public static double barrierPushDistance() {
+        return safe(BARRIER_PUSH_DISTANCE::get, 6.0D);
+    }
+
+    public static int barrierCheckTicks() {
+        return safe(BARRIER_CHECK_TICKS::get, 10);
+    }
+
+    public static String barrierForms() {
+        return safe(BARRIER_FORMS::get, "oceano,tornado,sol,flash,divindade");
+    }
+
+    public static String barrierExempt() {
+        return safe(BARRIER_EXEMPT::get, "");
     }
 
     /** Set by {@code /nntz biblical on|off} (null = follow the config file). Lasts until the game restarts. */

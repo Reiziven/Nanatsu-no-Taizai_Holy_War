@@ -51,6 +51,7 @@ public final class NntzFormSync {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         NntzAbilitySwitch.register(registrar);
+        NntzAngelNet.register(registrar); // guardian angel menu
         registrar.playToClient(WaterPayload.TYPE, WaterPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> NntzWaterForm.clientSet(payload.entityId(), payload.until())));
         registrar.playToClient(FormPayload.TYPE, FormPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {

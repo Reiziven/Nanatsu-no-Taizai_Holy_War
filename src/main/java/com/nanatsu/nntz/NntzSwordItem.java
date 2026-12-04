@@ -137,17 +137,17 @@ public class NntzSwordItem extends Item implements GeoItem {
     private static final String[] LOSTVAYNE_GROUP = {"lostvayne", "lostvayne_assault", "rebellion"};
     private static final String[] LIGHT_GROUP = {"alada", "rhitta"};
 
-    /** True while any sword of the Full Counter group (Lostvayne, Lostvayne Assault, Rebellion) is on cooldown: a transformation's Full Counter shares it. */
+    /** Key of the global Full Counter cooldown: every sword and every transformation uses it. */
+    public static final String COUNTER_KEY = "full_counter";
+
+    /** True while the Full Counter (of any sword or transformation) is on cooldown. */
     public static boolean counterOnCooldown(Player player) {
-        for (String name : LOSTVAYNE_GROUP) {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, name));
-            if (item != null && item != net.minecraft.world.item.Items.AIR && player.getCooldowns().isOnCooldown(item)) return true;
-        }
-        return false;
+        return NntzCooldown.active(player, COUNTER_KEY);
     }
 
-    /** Puts the whole Full Counter sword group on cooldown (used by a transformation's Full Counter). */
+    /** Starts the global Full Counter cooldown (swords and transformations), and shows it on the Full Counter swords. */
     public static void startCounterCooldown(Player player, int ticks) {
+        NntzCooldown.start(player, COUNTER_KEY, ticks);
         for (String name : LOSTVAYNE_GROUP) {
             Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NntzMod.MODID, name));
             if (item != null && item != net.minecraft.world.item.Items.AIR) player.getCooldowns().addCooldown(item, ticks);
@@ -234,10 +234,10 @@ public class NntzSwordItem extends Item implements GeoItem {
         }
         if (usesCounter(stack)) {
             // Full Counter: open the counter window, the hit is reflected in NntzCounter
-            if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+            if (counterOnCooldown(player) || player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
             if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 NntzCounter.activate(sp);
-                startCooldown(player, NntzCounter.COOLDOWN_TICKS);
+                startCounterCooldown(player, NntzCounter.COOLDOWN_TICKS);
             }
             player.swing(hand);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

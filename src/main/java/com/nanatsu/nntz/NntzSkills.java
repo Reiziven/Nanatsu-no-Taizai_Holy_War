@@ -386,7 +386,7 @@ public final class NntzSkills {
 
     private static void finish(Active s) {
         if (s.visual != null) s.visual.discard();
-        if (s.held && s.caster instanceof ServerPlayer sp) NntzFormAbilities.applyCooldown(sp, s.type.cooldownSeconds * 20); // the cooldown starts when it ends
+        if (s.held && s.caster instanceof ServerPlayer sp) NntzFormAbilities.applyCooldown(sp, NntzFormAbilities.Ability.HELLBLAZE_WAVE, s.type.cooldownSeconds * 20); // the cooldown starts when it ends
     }
 
     // ---------------------------------------------------------------- loop

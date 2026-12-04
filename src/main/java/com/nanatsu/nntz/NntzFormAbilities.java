@@ -8,8 +8,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +15,9 @@ import java.util.List;
 /**
  * Active abilities of a player in a transformation (Alt + scroll wheel chooses, Alt + left click uses; see client/NntzAltControls).
  * A form gets the abilities of the mob it copies ({@link NntzRegen#FORM_MOB}): that mob's projectile and, for the Full Counter
- * mobs, the Full Counter. Forms that copy no mob have no abilities. Using one puts every nntz sword on cooldown, and a sword
- * on cooldown blocks the form abilities (shared cooldown).
+ * mobs, the Full Counter. Forms that copy no mob have no abilities. Every ability has its own cooldown: using one never blocks the others,
+ * and the same ability always shares the same cooldown (no matter which form it comes from). The Full Counter is the same
+ * ability as the swords' Full Counter, so it shares one global cooldown with them (Dark Sphere, Clones... are other abilities and are not affected).
  */
 public final class NntzFormAbilities {
     private NntzFormAbilities() {}
@@ -32,10 +31,14 @@ public final class NntzFormAbilities {
         WATER_FORM("ability.nntz.water_form"),
         WATER_MANIPULATION("ability.nntz.water_manipulation"),
         HOLY_ARK("ability.nntz.holy_ark"),
+        DARK_PORTAL("ability.nntz.dark_portal"),
+        HOLY_PORTAL("ability.nntz.holy_portal"),
         BLACK_HOLE("ability.nntz.black_hole"),
         SWORD_RAIN("ability.nntz.sword_rain"),
         JUDGMENT_PILLAR("ability.nntz.judgment_pillar"),
-        HELLBLAZE_WAVE("ability.nntz.hellblaze_wave");
+        HELLBLAZE_WAVE("ability.nntz.hellblaze_wave"),
+        HOLY_BARRIER("ability.nntz.holy_barrier"),
+        ETERNAL_LIGHT("ability.nntz.eternal_light");
 
         final String langKey;
 
@@ -51,30 +54,23 @@ public final class NntzFormAbilities {
     /** ...and never less than this (6s). */
     private static final int MIN_PROJECTILE_COOLDOWN_TICKS = 6 * 20;
 
-    /** Every nntz sword: form abilities and sword abilities share one cooldown, so chaining one after the other is not possible. */
-    private static List<Item> swords;
-
-    private static List<Item> swords() {
-        if (swords == null) {
-            List<Item> list = new ArrayList<>();
-            for (Item item : BuiltInRegistries.ITEM) if (item instanceof NntzSwordItem) list.add(item);
-            swords = list;
-        }
-        return swords;
+    /** Cooldown key of an ability. The Full Counter has the one key every sword and form uses, so it is global. */
+    private static String cooldownKey(Ability ability) {
+        return ability == Ability.FULL_COUNTER ? NntzSwordItem.COUNTER_KEY : ability.name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    private static boolean onCooldown(ServerPlayer player) {
-        for (Item sword : swords()) if (player.getCooldowns().isOnCooldown(sword)) return true;
-        return false;
+    /** True while this ability (and only this one) is on cooldown. */
+    public static boolean onCooldown(ServerPlayer player, Ability ability) {
+        return NntzCooldown.active(player, cooldownKey(ability));
     }
 
-    /** Puts every nntz sword on cooldown (the cooldown shared by the swords and the form abilities). */
-    public static void applyCooldown(ServerPlayer player, int ticks) {
-        startCooldown(player, ticks);
+    /** Starts the cooldown of one ability; no other ability is affected. */
+    public static void applyCooldown(ServerPlayer player, Ability ability, int ticks) {
+        startCooldown(player, ability, ticks);
     }
 
-    private static void startCooldown(ServerPlayer player, int ticks) {
-        for (Item sword : swords()) player.getCooldowns().addCooldown(sword, ticks);
+    private static void startCooldown(ServerPlayer player, Ability ability, int ticks) {
+        NntzCooldown.start(player, cooldownKey(ability), ticks);
     }
 
     /** Abilities of {@code form}, in the order the scroll wheel goes through them (empty = none). */
@@ -83,6 +79,10 @@ public final class NntzFormAbilities {
         NntzEntityDef mob = form == null ? null : NntzRegen.matchedMob(form);
         if (mob != null) addMobAbilities(out, form, mob);
         if (NntzHolyArk.hasArk(form)) out.add(Ability.HOLY_ARK); // goddess clan, GREATER and above
+        if (NntzPortal.has(NntzPortal.Kind.DARK, form)) out.add(Ability.DARK_PORTAL); // demon clan + hybrids, GREATER and above
+        if (NntzPortal.has(NntzPortal.Kind.HOLY, form)) out.add(Ability.HOLY_PORTAL); // goddess clan, GREATER and above (Aether, or the Overworld without the Aether mod)
+        if (NntzHolyBarrier.hasBarrier(form)) out.add(Ability.HOLY_BARRIER); // ocean / tornado / sun / flash / supreme deity (config holyBarrier.forms)
+        if (NntzEternalLight.hasLight(form)) out.add(Ability.ETERNAL_LIGHT); // goddess clan, GREATER and above: toggled light, no cooldown
         if (NntzSkills.hasSkill(NntzSkills.Type.BLACK_HOLE, form)) out.add(Ability.BLACK_HOLE); // demon clan, GREATER and above
         if (NntzSkills.hasSkill(NntzSkills.Type.SWORD_RAIN, form)) out.add(Ability.SWORD_RAIN); // hybrids, GREATER and above
         if (NntzSkills.hasSkill(NntzSkills.Type.HELLBLAZE_WAVE, form)) out.add(Ability.HELLBLAZE_WAVE); // assault / assault2
@@ -129,20 +129,26 @@ public final class NntzFormAbilities {
             return;
         }
         Ability ability = list.get(selectedIndex(player, list.size()));
-        if (onCooldown(player)) { // a sword ability (or another form ability) was used a moment ago
-            player.displayClientMessage(Component.translatable("message.nntz.ability_cooldown"), true);
+        if (ability == Ability.HOLY_BARRIER && NntzHolyBarrier.isActive(player)) { // lowering the barrier is never blocked by a cooldown
+            NntzHolyBarrier.toggle(player);
+            player.swing(InteractionHand.MAIN_HAND, true);
+            return;
+        }
+        if (ability == Ability.ETERNAL_LIGHT) { // a toggle: never blocked by, and never starts, a cooldown
+            NntzEternalLight.toggle(player);
+            player.swing(InteractionHand.MAIN_HAND, true);
+            return;
+        }
+        if (onCooldown(player, ability)) { // this same ability was used a moment ago
+            player.displayClientMessage(Component.translatable(ability == Ability.FULL_COUNTER
+                    ? "message.nntz.ability_cooldown_shared" : "message.nntz.ability_cooldown"), true);
             return;
         }
         int cooldown;
         if (ability == Ability.FULL_COUNTER) {
-            // same ability as the swords' Full Counter: one shared cooldown, so a sword and a form cannot be alternated
-            if (NntzSwordItem.counterOnCooldown(player)) {
-                player.displayClientMessage(Component.translatable("message.nntz.ability_cooldown_shared"), true);
-                return;
-            }
+            // same ability as the swords' Full Counter: one global cooldown (checked above), shared with every sword and form
             NntzCounter.activate(player);
             cooldown = NntzCounter.COOLDOWN_TICKS;
-            NntzSwordItem.startCounterCooldown(player, cooldown);
         } else if (ability == Ability.BLACK_HOLE || ability == Ability.SWORD_RAIN || ability == Ability.JUDGMENT_PILLAR || ability == Ability.HELLBLAZE_WAVE) {
             NntzSkills.Type skill = ability == Ability.BLACK_HOLE ? NntzSkills.Type.BLACK_HOLE
                     : ability == Ability.SWORD_RAIN ? NntzSkills.Type.SWORD_RAIN
@@ -153,9 +159,17 @@ public final class NntzFormAbilities {
                 return;
             }
             cooldown = skill.cooldownSeconds * 20;
+        } else if (ability == Ability.HOLY_BARRIER) {
+            // lasts until it expires or is lowered (use it again); the cooldown starts when it ends
+            NntzHolyBarrier.toggle(player);
+            player.swing(InteractionHand.MAIN_HAND, true);
+            return;
         } else if (ability == Ability.HOLY_ARK) {
             NntzHolyArk.castByPlayer(player);
             cooldown = NntzHolyArk.COOLDOWN_SECONDS * 20;
+        } else if (ability == Ability.DARK_PORTAL || ability == Ability.HOLY_PORTAL) {
+            if (!NntzPortal.castByPlayer(player, ability == Ability.DARK_PORTAL ? NntzPortal.Kind.DARK : NntzPortal.Kind.HOLY)) return;
+            cooldown = NntzPortal.COOLDOWN_SECONDS * 20;
         } else if (ability == Ability.WIND_MANIPULATION) {
             // held ability: it lasts while Alt + left click stay down (the client sends the release); the cooldown starts when it ends
             NntzWindControl.start(player);
@@ -186,7 +200,7 @@ public final class NntzFormAbilities {
             cooldown = shoot(player, form);
             if (cooldown < 0) return;
         }
-        startCooldown(player, cooldown);
+        startCooldown(player, ability, cooldown);
         player.swing(InteractionHand.MAIN_HAND, true);
     }
 
