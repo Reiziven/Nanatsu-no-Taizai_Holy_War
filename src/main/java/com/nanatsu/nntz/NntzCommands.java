@@ -8,6 +8,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -50,6 +51,35 @@ public final class NntzCommands {
                 .then(Commands.literal("rank")
                         .then(Commands.argument("target", EntityArgument.entity())
                                 .executes(NntzCommands::rank)))
+                .then(Commands.literal("angel")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.literal("bond")
+                                        .then(Commands.argument("points", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100000))
+                                                .executes(ctx -> {
+                                                    ServerPlayer sp = EntityArgument.getPlayer(ctx, "player");
+                                                    NntzAngelData.setBond(sp, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "points"));
+                                                    NntzAngelNet.send(sp, NntzGuardianAngel.stateOf(sp));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(sp.getName().getString() + ": bond " + NntzAngelData.bond(sp)
+                                                            + " (level " + NntzAngelData.level(sp) + ")"), true);
+                                                    return 1;
+                                                })))
+                                .then(Commands.literal("unlock")
+                                        .executes(ctx -> {
+                                            ServerPlayer sp = EntityArgument.getPlayer(ctx, "player");
+                                            NntzAngelData.setPrayed(sp, true);
+                                            NntzAngelData.setArchangelUnlocked(sp, true);
+                                            NntzAngelNet.send(sp, NntzGuardianAngel.stateOf(sp));
+                                            ctx.getSource().sendSuccess(() -> Component.literal(sp.getName().getString() + ": archangel unlocked"), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.literal("reset")
+                                        .executes(ctx -> {
+                                            ServerPlayer sp = EntityArgument.getPlayer(ctx, "player");
+                                            sp.getPersistentData().remove(NntzAngelData.ROOT);
+                                            NntzAngelNet.send(sp, NntzGuardianAngel.stateOf(sp));
+                                            ctx.getSource().sendSuccess(() -> Component.literal(sp.getName().getString() + ": guardian angel data cleared"), true);
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("biblical")
                         .executes(NntzCommands::biblicalStatus)
                         .then(Commands.literal("on").executes(ctx -> biblicalSet(ctx, Boolean.TRUE)))

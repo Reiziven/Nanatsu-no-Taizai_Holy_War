@@ -29,6 +29,7 @@ public final class NntzConfig {
     public static final ForgeConfigSpec.IntValue TELEPORT_COOLDOWN;
     // ---- holy barrier (see NntzHolyBarrier)
     public static final ForgeConfigSpec.DoubleValue PORTAL_SIZE;
+    public static final ForgeConfigSpec.BooleanValue HOLY_PORTAL_WITHOUT_AETHER;
     public static final ForgeConfigSpec.DoubleValue BARRIER_RADIUS;
     public static final ForgeConfigSpec.IntValue BARRIER_DURATION;
     public static final ForgeConfigSpec.IntValue BARRIER_COOLDOWN;
@@ -116,6 +117,9 @@ public final class NntzConfig {
         b.comment("Dark Portal / Holy Portal (Alt + scroll to pick them, Alt + left click to open). Applies to portals opened after the change.").push("portal");
         PORTAL_SIZE = b.comment("Size of the portal: 1.0 = default (about 3.4 blocks wide, 4.2 tall). 2.0 = twice as big, 0.5 = half.")
                 .defineInRange("sizeMultiplier", 1.0D, 0.5D, 8.0D);
+        HOLY_PORTAL_WITHOUT_AETHER = b.comment("Holy Portal when the Aether mod is NOT installed. false (default) = the angels do not get the Holy Portal at all.",
+                        "true = they get it anyway and it just takes them to the Overworld (from the Nether, the End...). Ignored when the Aether is installed.")
+                .define("holyPortalWithoutAether", false);
         b.pop();
         b.comment("Holy Barrier: a giant sphere of holy light raised by the archangel / supreme deity forms (Alt + scroll to pick it, Alt + left click to raise or lower it).",
                 "Hostile mobs cannot spawn inside it and the ones that get in are teleported just outside. nntz beings of rank GREATER and above",
@@ -359,6 +363,10 @@ public final class NntzConfig {
     }
 
     // ------------------------------------------------------------------ portal accessors
+
+    public static boolean holyPortalWithoutAether() {
+        return safe(HOLY_PORTAL_WITHOUT_AETHER::get, false);
+    }
 
     public static double portalSize() {
         return safe(PORTAL_SIZE::get, 1.0D);

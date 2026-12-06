@@ -60,6 +60,8 @@ public final class NntzHolyBarrier {
         final ServerPlayer owner;
         Vec3 center;
         int age;
+        /** > 0 = raised by a guardian angel for this many ticks (no form needed, no cooldown on the form ability). */
+        int guardianTicks;
         NntzEffectEntity visual;
 
         Barrier(ServerLevel level, ServerPlayer owner, Vec3 center) {
@@ -148,6 +150,18 @@ public final class NntzHolyBarrier {
         player.displayClientMessage(Component.translatable("message.nntz.holy_barrier_up"), true);
     }
 
+    /** A guardian angel raises the barrier around {@code player} for {@code ticks}. False if the player already has one up. */
+    public static boolean raiseForGuardian(ServerPlayer player, int ticks) {
+        if (ACTIVE.containsKey(player.getUUID())) return false;
+        Barrier b = new Barrier(player.serverLevel(), player, player.position());
+        b.guardianTicks = Math.max(20, ticks);
+        ACTIVE.put(player.getUUID(), b);
+        spawnVisual(b);
+        b.level.playSound(null, b.center.x, b.center.y, b.center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 4.0f, 0.9f);
+        player.displayClientMessage(Component.translatable("message.nntz.holy_barrier_up"), true);
+        return true;
+    }
+
     private static void end(Barrier b, String messageKey) {
         ACTIVE.remove(b.owner.getUUID(), b);
         if (b.visual != null) b.visual.discard();
@@ -155,7 +169,7 @@ public final class NntzHolyBarrier {
         ServerPlayer owner = b.owner;
         if (owner.isRemoved() || !owner.isAlive()) return;
         if (messageKey != null) owner.displayClientMessage(Component.translatable(messageKey), true);
-        int cooldown = NntzConfig.barrierCooldownSeconds() * 20;
+        int cooldown = b.guardianTicks > 0 ? 0 : NntzConfig.barrierCooldownSeconds() * 20;
         if (cooldown > 0) NntzFormAbilities.applyCooldown(owner, NntzFormAbilities.Ability.HOLY_BARRIER, cooldown); // the cooldown starts when the barrier ends
     }
 
@@ -269,11 +283,12 @@ public final class NntzHolyBarrier {
                 end(b, null);
                 continue;
             }
-            if (!hasBarrier(NntzForms.current(owner))) { // changed back or into a form that has no barrier
+            if (b.guardianTicks == 0 && !hasBarrier(NntzForms.current(owner))) { // changed back or into a form that has no barrier
                 end(b, "message.nntz.holy_barrier_down");
                 continue;
             }
-            if (duration > 0 && b.age >= duration) {
+            int limit = b.guardianTicks > 0 ? b.guardianTicks : duration;
+            if (limit > 0 && b.age >= limit) {
                 end(b, "message.nntz.holy_barrier_down");
                 continue;
             }

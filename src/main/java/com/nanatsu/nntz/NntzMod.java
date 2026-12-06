@@ -174,7 +174,7 @@ public class NntzMod {
         NntzHealthCap.lift(); // vanilla clamps max_health to 1024; must happen before attributes are built
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, NntzConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, NntzClientConfig.SPEC); // nntz-client.toml (aura options)
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, NntzBondConfig.SPEC, "nntz-bonds.toml"); // servants + guardian angel
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, NntzAngelConfig.SPEC, "nntz-angel.toml"); // guardian angel options
         ENTITIES.register(modBus);
         BLOCKS.register(modBus);
         RECIPE_TYPES.register(modBus);

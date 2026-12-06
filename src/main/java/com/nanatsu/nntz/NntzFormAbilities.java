@@ -80,7 +80,7 @@ public final class NntzFormAbilities {
         if (mob != null) addMobAbilities(out, form, mob);
         if (NntzHolyArk.hasArk(form)) out.add(Ability.HOLY_ARK); // goddess clan, GREATER and above
         if (NntzPortal.has(NntzPortal.Kind.DARK, form)) out.add(Ability.DARK_PORTAL); // demon clan + hybrids, GREATER and above
-        if (NntzPortal.has(NntzPortal.Kind.HOLY, form)) out.add(Ability.HOLY_PORTAL); // goddess clan, GREATER and above (Aether, or the Overworld without the Aether mod)
+        if (NntzPortal.has(NntzPortal.Kind.HOLY, form)) out.add(Ability.HOLY_PORTAL); // goddess clan, GREATER and above (Aether installed, or the holyPortalWithoutAether config option)
         if (NntzHolyBarrier.hasBarrier(form)) out.add(Ability.HOLY_BARRIER); // archangel / supreme deity forms (config holyBarrier.forms)
         if (NntzEternalLight.hasLight(form)) out.add(Ability.ETERNAL_LIGHT); // goddess clan, GREATER and above: toggled light, no cooldown
         if (NntzSkills.hasSkill(NntzSkills.Type.BLACK_HOLE, form)) out.add(Ability.BLACK_HOLE); // demon clan, GREATER and above

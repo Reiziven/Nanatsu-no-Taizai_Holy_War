@@ -483,5 +483,6 @@
  "ability.nntz.eternal_light": "Habilidade: Luz Eterna",
  "message.nntz.eternal_light_on": "Luz Eterna ativada",
  "message.nntz.eternal_light_off": "Luz Eterna desativada",
- "message.nntz.holy_barrier_down": "Barreira Sagrada recolhida"
+ "message.nntz.holy_barrier_down": "Barreira Sagrada recolhida",
+ "key.nntz.alt_modifier": "Modificador de habilidade (segurar + rolar / clicar)"
 }

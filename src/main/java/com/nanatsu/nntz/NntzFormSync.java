@@ -72,6 +72,7 @@ public final class NntzFormSync {
         CHANNEL.registerMessage(id++, NntzAbilitySwitch.FormAbilityMessage.class,
                 NntzAbilitySwitch.FormAbilityMessage::encode, NntzAbilitySwitch.FormAbilityMessage::decode, NntzAbilitySwitch.FormAbilityMessage::handle);
         CHANNEL.registerMessage(id++, WaterMessage.class, WaterMessage::encode, WaterMessage::decode, WaterMessage::handle);
+        id = NntzAngelNet.register(CHANNEL, id); // guardian angel menu
     }
 
     /** Server side: tell everyone tracking {@code entity} (and the entity, if it is a player) that its body is water until {@code until}. */

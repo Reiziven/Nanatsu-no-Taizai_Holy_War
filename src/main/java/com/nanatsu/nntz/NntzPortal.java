@@ -46,7 +46,7 @@ import java.util.function.Function;
  * <ul>
  *   <li>Dark Portal (demon clan and hybrids, GREATER rank and above): Overworld -> Nether, and back to the Overworld when cast in the Nether.</li>
  *   <li>Holy Portal (goddess clan, GREATER rank and above): Overworld -> Aether, and back to the Overworld when cast in the Aether.
- *       Only exists when the Aether mod is installed.</li>
+ *       Without the Aether mod it only exists when the config option {@code portal.holyPortalWithoutAether} is true (default false), and then it just leads to the Overworld.</li>
  * </ul>
  * The coordinates follow the dimensions' own scale (Nether 1:8), the arrival spot is searched for a safe floor and, if none is found nearby,
  * a small platform is made. The gate only exists in the dimension it was opened in, for {@link #DURATION_TICKS}.
@@ -90,9 +90,15 @@ public final class NntzPortal {
         return ModList.get().isLoaded(AETHER_ID);
     }
 
+    /** The Holy Portal exists with the Aether mod, or without it when the config option {@code holyPortalWithoutAether} is on (it then leads to the Overworld). */
+    public static boolean holyAvailable() {
+        return aetherLoaded() || NntzConfig.holyPortalWithoutAether();
+    }
+
     /** True when a player in {@code form} has this portal.  */
     public static boolean has(Kind kind, NntzFormDefs.Form form) {
         if (form == null || !NntzConfig.formRank(form).atLeast(NntzRank.GREATER)) return false;
+        if (kind == Kind.HOLY && !holyAvailable()) return false;
         NntzClan.Clan clan = NntzClan.clanOf(form);
         if (kind == Kind.DARK) return clan == NntzClan.Clan.DEMON || clan == NntzClan.Clan.HYBRID;
         return clan == NntzClan.Clan.HOLY || (HYBRIDS_GET_HOLY && clan == NntzClan.Clan.HYBRID);
@@ -126,7 +132,9 @@ public final class NntzPortal {
     private static ServerLevel destination(ServerLevel level, Kind kind) {
         MinecraftServer server = level.getServer();
         if (kind == Kind.DARK) return level.dimension() == Level.NETHER ? server.overworld() : server.getLevel(Level.NETHER);
-        // Holy Portal: the Aether from anywhere else; without the Aether mod (or from inside the Aether) it leads to the Overworld
+        // Holy Portal: the Aether from anywhere else; from inside the Aether it leads to the Overworld.
+        // Without the Aether mod it only exists when the config option is on, and then it just leads to the Overworld.
+        if (!holyAvailable()) return null;
         if (aetherLoaded() && !level.dimension().equals(AETHER)) {
             ServerLevel aether = server.getLevel(AETHER);
             if (aether != null) return aether;
