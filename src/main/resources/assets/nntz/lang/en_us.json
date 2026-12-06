@@ -401,6 +401,7 @@
   "tooltip.nntz.ability.light_circle": "Ability: Circle of Light. Right-click draws a huge sphere of light (24 block radius) where you look; 2.5s later it hits every enemy inside for 800 damage and erases them",
   "ability.nntz.nebula": "Ability: Omnius Nebula",
   "ability.nntz.nebula_shot": "Ability: Dark Slash",
+  "key.nntz.alt_modifier": "Ability modifier (hold + scroll / click)",
   "key.nntz.ability_next": "Next sword ability",
   "key.nntz.ability_prev": "Previous sword ability",
   "key.categories.nntz": "Nanatsu no Taizai",

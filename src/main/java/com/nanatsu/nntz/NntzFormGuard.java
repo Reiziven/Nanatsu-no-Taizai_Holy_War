@@ -45,6 +45,15 @@ public final class NntzFormGuard {
         if (NntzDivine.noKnockback(event.getEntity())) event.setCanceled(true);
     }
 
+    /** LESSER beings: the "must do more than minDamage" rule, judged on the final damage after other mods' multipliers (runs last). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void lesserMinDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof NntzEntity n && !n.level().isClientSide
+                && NntzDivine.lesserBlocks(n, event.getSource(), event.getAmount())) {
+            event.setCanceled(true);
+        }
+    }
+
     /** Every player takes less damage (transformed players are also protected above). Part of the biblical master switch. */
     @SubscribeEvent
     public static void reduceDamage(LivingIncomingDamageEvent event) {

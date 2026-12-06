@@ -63,11 +63,24 @@ public final class NntzDivine {
         NntzRank attackerRank = rankOf(attacker);
         boolean nntzSide = isNntzSide(attacker);
         return switch (rank) {
-            case LESSER -> amount > NntzConfig.lesserMinDamage() || nntzSide;
+            case LESSER -> true; // the minimum-damage rule is checked later, on the FINAL damage: see lesserBlocks (LivingIncomingDamageEvent)
             case GREATER -> allowedBy(NntzConfig.greaterHurtBy(), attackerRank, nntzSide);
             case SUPREME -> allowedBy(NntzConfig.supremeHurtBy(), attackerRank, nntzSide);
             default -> true;
         };
+    }
+
+    /**
+     * LESSER rule, checked on the FINAL damage after every other mod's multipliers (Curios items, enchant/attribute mods...) have run.
+     * {@code finalAmount} is what the incoming-damage event holds at the lowest priority; hurt() already applied DAMAGE_TAKEN to it,
+     * so the configured minimum is scaled the same way. True = the hit is too weak and must be ignored.
+     */
+    public static boolean lesserBlocks(NntzEntity victim, DamageSource source, float finalAmount) {
+        if (!enabled() || victim.rank() != NntzRank.LESSER) return false;
+        Entity attacker = source.getEntity();
+        if (attacker instanceof net.minecraft.world.entity.player.Player p && NntzForms.current(p) != null) return false;
+        if (isNntzSide(attacker)) return false;
+        return finalAmount <= NntzConfig.lesserMinDamage() * DAMAGE_TAKEN;
     }
 
     /** GREATER rank and above (mobs and players in such a form) take no knockback at all, from any source. */
